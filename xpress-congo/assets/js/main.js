@@ -158,6 +158,49 @@
       });
     }
 
+    /* --- 1bis. Sous-menus au doigt ---
+       Sur tablette et téléphone, il n'y a pas de :hover : le premier tap sur une
+       rubrique qui a des sous-rubriques les ouvre, le second suit le lien.
+       (Sous 860 px, les sous-rubriques sont déjà affichées : rien à faire.) */
+    if (nav) {
+      var closeAll = function (except) {
+        Array.prototype.forEach.call(nav.querySelectorAll('.menu-item-has-children'), function (li) {
+          if (li !== except) li.classList.remove('is-open');
+        });
+      };
+      Array.prototype.forEach.call(nav.querySelectorAll('.menu-item-has-children'), function (li) {
+        var link = null, kids = li.children;
+        for (var k = 0; k < kids.length; k++) {
+          if (kids[k].tagName === 'A') { link = kids[k]; break; }
+        }
+        if (!link) return;
+        link.addEventListener('click', function (e) {
+          if (window.innerWidth <= 860) return;            // sous-rubriques déjà visibles
+          if (!window.matchMedia || !window.matchMedia('(hover: none)').matches) return;
+          if (!li.classList.contains('is-open')) {
+            e.preventDefault();
+            closeAll(li);
+            li.classList.add('is-open');
+            var first = li.querySelector('.sub-menu a');
+            if (first) first.focus();
+          }
+        });
+      });
+      document.addEventListener('click', function (e) {
+        if (!nav.contains(e.target)) closeAll(null);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          closeAll(null);
+          if (nav.classList.contains('is-open') && menuToggle) {
+            nav.classList.remove('is-open');
+            menuToggle.setAttribute('aria-expanded', 'false');
+            menuToggle.focus();
+          }
+        }
+      });
+    }
+
     /* --- 2. Recherche repliable --- */
     var searchToggle = document.querySelector('.xc-search-toggle');
     var searchPanel = document.querySelector('.xc-header__search');

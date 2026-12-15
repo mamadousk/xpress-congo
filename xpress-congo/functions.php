@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'XC_VERSION', '1.1.0' );
+define( 'XC_VERSION', '1.1.1' );
 
 /* -------------------------------------------------------------------------
  * 1. Configuration du thème
@@ -513,35 +513,262 @@ add_action( 'wp_head', 'xc_schema_article', 3 );
 /* -------------------------------------------------------------------------
  * 8. Menu de secours (si aucun menu n'est encore défini)
  * ---------------------------------------------------------------------- */
+/**
+ * Ordre éditorial préféré. Un slug absent du site est simplement ignoré :
+ * le menu reste complet quelle que soit l'orthographe des rubriques.
+ *
+ * @return array slug => titre affiché
+ */
+function xc_preferred_categories() {
+	return apply_filters(
+		'xc_preferred_categories',
+		array(
+			'Actualité RDC' => array( 'rdc', 'actualite-rdc', 'congo', 'actualite' ),
+			'Affaires'      => array( 'affaires', 'economie', 'business', 'argent' ),
+			'Afrique'       => array( 'afrique', 'afrique-centrale', 'ceafrique', 'afrique-de-l-ouest' ),
+			'International' => array( 'international', 'monde', 'diplomatie' ),
+			'Sport'         => array( 'sport', 'sports' ),
+			'Culture'       => array( 'culture', 'musique', 'arts' ),
+			'Technologie'   => array( 'technologie', 'tech', 'innovation', 'numerique' ),
+			'Opinion'       => array( 'opinion', 'debats', 'editorial' ),
+		)
+	);
+}
+
+/**
+ * Trouve une catégorie réelle à partir de plusieurs slugs ou noms possibles.
+ *
+ * @param array $candidates Slugs (puis noms) recherchés.
+ * @param array $taken      Term ids déjà utilisés.
+ * @return object|null
+ */
+function xc_find_category( $candidates, $taken = array() ) {
+	foreach ( (array) $candidates as $slug ) {
+		$cat = get_category_by_slug( $slug );
+		if ( $cat && ! in_array( (int) $cat->term_id, $taken, true ) ) {
+			return $cat;
+		}
+	}
+	// Repli sur le nom exact (les installations ne suivent pas toujours les slugs).
+	$all = get_categories( array( 'hide_empty' => false, 'parent' => 0 ) );
+	foreach ( (array) $candidates as $needle ) {
+		foreach ( $all as $cat ) {
+			$norm = function_exists( 'remove_accents' ) ? strtolower( remove_accents( $cat->name ) ) : strtolower( $cat->name );
+			if ( ! in_array( (int) $cat->term_id, $taken, true )
+				&& ( $norm === strtolower( $needle ) || strtolower( $cat->slug ) === strtolower( $needle ) ) ) {
+				return $cat;
+			}
+		}
+	}
+	return null;
+}
+
+/**
+ * Rubriques du site, dans l'ordre du thème, puis le reste par ordre personalisé.
+ *
+ * Toutes les catégories de premier niveau sont incluses : le menu et l'accueil
+ * ne peuvent plus se retrouver vides parce qu'un slug diffère.
+ *
+ * @param bool $hide_empty Masquer les rubriques sans article.
+ * @return array[] { label, id, slug }
+ */
+function xc_site_categories( $hide_empty = false ) {
+	$preferred = xc_preferred_categories();
+	$taken     = array();
+	$list      = array();
+
+	foreach ( $preferred as $label => $slugs ) {
+		$cat = xc_find_category( $slugs, $taken );
+		if ( $cat ) {
+			$taken[] = (int) $cat->term_id;
+			$list[]  = array(
+				'label' => $cat->name, // le nom réel du site, jamais un nom imposé
+				'id'    => (int) $cat->term_id,
+				'slug'  => $cat->slug,
+			);
+		}
+	}
+
+	$rest = get_categories(
+		array(
+			'hide_empty' => $hide_empty,
+			'parent'     => 0,
+			'orderby'    => 'name',
+			'order'      => 'ASC',
+			'exclude'    => $taken,
+			'exclude_tree' => array( (int) get_option( 'default_category', 1 ) ),
+		)
+	);
+	foreach ( $rest as $cat ) {
+		$list[] = array(
+			'label' => $cat->name,
+			'id'    => (int) $cat->term_id,
+			'slug'  => $cat->slug,
+		);
+	}
+
+	return apply_filters( 'xc_site_categories', $list, $hide_empty );
+}
+
+/**
+ * Menu de secours : Accueil + TOUTES les rubriques (sous-rubriques en déroulant).
+ *
+ * Utilisé quand aucun menu n'est affecté à l'emplacement « primary », ou quand
+ * le menu affecté est vide.
+ */
 function xc_fallback_menu() {
-	echo '<ul id="primary-menu" class="xc-menu">';
-	printf(
-		'<li%1$s><a href="%2$s">%3$s</a></li>',
-		is_front_page() ? ' class="current-menu-item"' : '',
-		esc_url( home_url( '/' ) ),
-		esc_html__( 'Accueil', 'xpress-congo' )
+	$items = array();
+
+	$items[] = array(
+		'title' => __( 'Accueil', 'xpress-congo' ),
+		'url'   => home_url( '/' ),
+		'current' => is_front_page() || is_home(),
+		'kids'  => array(),
 	);
 
-	$slugs = array( 'rdc', 'afrique', 'international', 'economie', 'sport', 'culture', 'technologie' );
-	foreach ( $slugs as $slug ) {
-		$cat = get_category_by_slug( $slug );
-		if ( ! $cat ) {
-			continue;
-		}
-		printf(
-			'<li%1$s><a href="%2$s">%3$s</a></li>',
-			( is_category( $cat->term_id ) ? ' class="current-menu-item"' : '' ),
-			esc_url( get_category_link( $cat->term_id ) ),
-			esc_html( $cat->name )
+	$cats = xc_site_categories( true ); // rubriques avec des articles
+	if ( ! $cats ) {
+		$cats = xc_site_categories( false ); // site tout neuf : on montre déjà la structure
+	}
+
+	foreach ( $cats as $entry ) {
+		$kids   = array();
+		$children = get_categories(
+			array(
+				'child_of'   => $entry['id'],
+				'parent'     => $entry['id'],
+				'hide_empty' => true,
+				'orderby'    => 'name',
+			)
 		);
+		foreach ( $children as $child ) {
+			$kids[] = array(
+				'title' => $child->name,
+				'url'   => get_category_link( $child->term_id ),
+				'current' => is_category( $child->term_id ),
+			);
+		}
+		$items[] = array(
+			'title'   => $entry['label'],
+			'url'     => get_category_link( $entry['id'] ),
+			'current' => is_category( $entry['id'] ),
+			'kids'    => $kids,
+		);
+	}
+
+	echo '<ul id="primary-menu" class="xc-menu">';
+	foreach ( $items as $item ) {
+		$classes = trim( ( $item['current'] ? 'current-menu-item' : '' ) . ( $item['kids'] ? ' menu-item-has-children' : '' ) );
+		printf( '<li class="%s">', esc_attr( $classes ) );
+		printf( '<a href="%1$s">%2$s</a>', esc_url( $item['url'] ), esc_html( $item['title'] ) );
+		if ( $item['kids'] ) {
+			echo '<ul class="sub-menu">';
+			foreach ( $item['kids'] as $kid ) {
+				printf(
+					'<li class="%1$s"><a href="%2$s">%3$s</a></li>',
+					$kid['current'] ? 'current-menu-item' : '',
+					esc_url( $kid['url'] ),
+					esc_html( $kid['title'] )
+				);
+			}
+			echo '</ul>';
+		}
+		echo '</li>';
 	}
 	echo '</ul>';
 }
 
+/**
+ * Menu principal : menu affecté s'il contient des éléments, sinon menu de secours.
+ *
+ * WordPress appelle `fallback_cb` uniquement quand AUCUN menu n'est affecté à
+ * l'emplacement. Un menu affecté mais vide imprimait donc une barre de
+ * navigation sans lien — le symptôme « le site n'a plus de menu ».
+ */
+function xc_primary_menu() {
+	$locations = get_nav_menu_locations();
+	if ( isset( $locations['primary'] ) ) {
+		$menu  = wp_get_nav_menu_object( $locations['primary'] );
+		$items = $menu ? wp_get_nav_menu_items( $menu->term_id ) : array();
+		if ( $menu && $items ) {
+			wp_nav_menu(
+				array(
+					'theme_location' => 'primary',
+					'container'      => false,
+					'menu_class'     => 'xc-menu',
+					'menu_id'        => 'primary-menu',
+					'fallback_cb'    => 'xc_fallback_menu',
+				)
+			);
+			return;
+		}
+	}
+	xc_fallback_menu();
+}
+
+/**
+ * À l'activation du thème : crée un menu complet à partir des rubriques du site
+ * et l'affecte à l'emplacement principal, si rien n'est déjà en place.
+ *
+ * Rien n'écrase un menu existant : l'opération est annulée si un menu est déjà
+ * affecté, et le menu créé reste modifiable dans Apparence → Menus.
+ */
+function xc_setup_default_menu() {
+	if ( ! current_user_can( 'assign_theme_menus' ) ) {
+		return;
+	}
+	$locations = get_nav_menu_locations();
+	if ( ! empty( $locations['primary'] ) ) {
+		return; // un menu est déjà affecté
+	}
+	if ( ! taxonomy_exists( 'nav_menu' ) || ! function_exists( 'wp_create_nav_menu' ) ) {
+		return;
+	}
+
+	$cats = xc_site_categories( false );
+	if ( ! $cats ) {
+		return; // aucune catégorie : le menu de secours affichera déjà « Accueil »
+	}
+
+	$name    = __( 'Menu Xpress Congo', 'xpress-congo' );
+	$menu_id = wp_create_nav_menu( $name );
+	if ( is_wp_error( $menu_id ) ) {
+		return;
+	}
+
+	wp_update_nav_menu_item(
+		$menu_id,
+		0,
+		array(
+			'menu-item-title'  => __( 'Accueil', 'xpress-congo' ),
+			'menu-item-url'    => home_url( '/' ),
+			'menu-item-type'   => 'custom',
+			'menu-item-status' => 'publish',
+		)
+	);
+	foreach ( $cats as $cat ) {
+		wp_update_nav_menu_item(
+			$menu_id,
+			0,
+			array(
+				'menu-item-title'     => $cat['label'],
+				'menu-item-object'    => 'category',
+				'menu-item-object-id' => $cat['id'],
+				'menu-item-type'      => 'taxonomy',
+				'menu-item-status'    => 'publish',
+			)
+		);
+	}
+
+	$locations['primary'] = (int) $menu_id;
+	set_theme_mod( 'nav_menu_locations', $locations );
+}
+add_action( 'after_switch_theme', 'xc_setup_default_menu' );
+
 /* -------------------------------------------------------------------------
  * 9. Améliorations diverses
  * ---------------------------------------------------------------------- */
-// Ajouter la classe "is-open" au bandeau publicitaire ? Non — nettoyage du head.
+// Nettoyage du <head> : en-têtes inutiles ou révélant la version de WordPress.
 remove_action( 'wp_head', 'wp_generator' );
 remove_action( 'wp_head', 'wlwmanifest_link' );
 remove_action( 'wp_head', 'rsd_link' );
