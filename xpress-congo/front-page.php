@@ -31,12 +31,13 @@ $xc_secondary = new WP_Query( array(
 /**
  * Affiche une section de rubrique si des articles existent.
  *
- * @param string $slug  Slug de la catégorie.
- * @param string $label Titre affiché.
- * @param int    $count Nombre d'articles.
- * @param string $layout 'grid' ou 'split'.
+ * @param string $slug     Slug de la catégorie.
+ * @param string $label    Titre affiché.
+ * @param int    $count    Nombre d'articles.
+ * @param string $layout   'grid' ou 'split'.
+ * @param bool   $with_ad  Insère une annonce native dans la grille (1 par page).
  */
-function xc_home_section( $slug, $label, $count = 3, $layout = 'grid' ) {
+function xc_home_section( $slug, $label, $count = 3, $layout = 'grid', $with_ad = false ) {
 	$cat = get_category_by_slug( $slug );
 	if ( ! $cat ) {
 		return;
@@ -94,14 +95,36 @@ function xc_home_section( $slug, $label, $count = 3, $layout = 'grid' ) {
 					?>
 				</div>
 				<aside class="xc-side-bar">
-					<div class="xc-ad"><?php esc_html_e( 'Emplacement publicitaire — 300 × 250', 'xpress-congo' ); ?></div>
+					<aside class="xc-widget">
+				<h3 class="xc-widget__title"><?php esc_html_e( 'Les plus lus', 'xpress-congo' ); ?></h3>
+				<ol class="xc-numbered">
+					<?php
+					$xc_pop = new WP_Query( array(
+						'cat'                 => $cat->term_id,
+						'posts_per_page'      => 4,
+						'orderby'             => 'comment_count',
+						'ignore_sticky_posts' => true,
+						'no_found_rows'       => true,
+					) );
+					while ( $xc_pop->have_posts() ) :
+						$xc_pop->the_post();
+						?>
+						<li><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></li>
+						<?php
+					endwhile;
+					wp_reset_postdata();
+					?>
+				</ol>
+			</aside>
 				</aside>
 			</div>
 		<?php else : ?>
 			<div class="xc-grid-3">
 				<?php
+				$n = 0;
 				while ( $q->have_posts() ) :
 					$q->the_post();
+					$n++;
 					?>
 					<article <?php post_class( 'xc-card' ); ?>>
 						<?php xc_thumbnail( 'xc-card', '16x9' ); ?>
@@ -111,6 +134,10 @@ function xc_home_section( $slug, $label, $count = 3, $layout = 'grid' ) {
 						<div class="xc-meta"><?php echo xc_date(); // phpcs:ignore WordPress.Security.EscapeOutput ?><span class="xc-meta__sep">·</span><?php echo esc_html( xc_reading_time() ); ?></div>
 					</article>
 					<?php
+					// Annonce native insérée entre deux cartes (xc_ad limite à une par page).
+					if ( $with_ad && 2 === $n ) {
+						xc_ad( 'feed' );
+					}
 				endwhile;
 				?>
 			</div>
@@ -184,6 +211,9 @@ function xc_home_section( $slug, $label, $count = 3, $layout = 'grid' ) {
 						<?php
 					endwhile;
 					?>
+
+					<?php // Rectangle AdSense en bas de la colonne de l'Une. ?>
+					<?php xc_ad( 'hero' ); ?>
 				</div>
 			</div>
 
@@ -215,7 +245,7 @@ function xc_home_section( $slug, $label, $count = 3, $layout = 'grid' ) {
 
 		<?php
 		xc_home_section( 'rdc', __( 'Actualité RDC', 'xpress-congo' ), 5, 'split' );
-		xc_home_section( 'afrique', __( 'Afrique', 'xpress-congo' ), 3 );
+		xc_home_section( 'afrique', __( 'Afrique', 'xpress-congo' ), 3, 'grid', true );
 		xc_home_section( 'international', __( 'International', 'xpress-congo' ), 3 );
 		?>
 

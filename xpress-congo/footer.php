@@ -5,6 +5,11 @@
  * @package Xpress_Congo
  */
 ?>
+	<?php
+	// Dernier rectangle avant le pied de page (désactivé sur les articles).
+	xc_ad( 'before_footer' );
+	?>
+
 	<footer class="xc-footer">
 		<div class="xc-container">
 			<div class="xc-footer__top">

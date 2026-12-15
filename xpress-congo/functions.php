@@ -125,7 +125,29 @@ function xc_customize_register( $wp_customize ) {
 		'priority'    => 31,
 	) );
 
+	$wp_customize->add_section( 'xc_ads_section', array(
+		'title'       => __( 'Xpress Congo — publicité Google AdSense', 'xpress-congo' ),
+		'description' => __( 'Créez chaque bloc dans AdSense (Type = Annonce), puis collez son identifiant ci-dessous : un emplacement rempli est un emplacement affiché. Pensez aussi à déclarer votre ads.txt dans Réglages → Lecture.', 'xpress-congo' ),
+		'priority'    => 32,
+	) );
+
 	$fields = array(
+		/* --- Publicité : Google AdSense --- */
+		'xc_ads_enabled'          => array( 'label' => __( 'Activer Google AdSense', 'xpress-congo' ), 'default' => 0, 'type' => 'checkbox', 'section' => 'xc_ads_section' ),
+		'xc_ad_client'            => array( 'label' => __( 'Identifiant éditeur', 'xpress-congo' ), 'default' => '', 'section' => 'xc_ads_section', 'description' => __( 'Format ca-pub-XXXXXXXXXXXXXXXX (seul le numéro est accepté aussi).', 'xpress-congo' ) ),
+		'xc_ad_slot_header'       => array( 'label' => __( 'Sous l\'en-tête — identifiant du bloc', 'xpress-congo' ), 'default' => '', 'type' => 'digits', 'section' => 'xc_ads_section', 'description' => __( 'Bannière 320 × 100 / 728 × 90 / 970 × 250.', 'xpress-congo' ) ),
+		'xc_ad_slot_hero'         => array( 'label' => __( 'Accueil, colonne droite — identifiant du bloc', 'xpress-congo' ), 'default' => '', 'type' => 'digits', 'section' => 'xc_ads_section', 'description' => __( 'Rectangle 300 × 250.', 'xpress-congo' ) ),
+		'xc_ad_slot_feed'         => array( 'label' => __( 'Accueil, dans le fil — identifiant du bloc', 'xpress-congo' ), 'default' => '', 'type' => 'digits', 'section' => 'xc_ads_section', 'description' => __( 'Annonce native « dans le fil » : une seule par page.', 'xpress-congo' ) ),
+		'xc_ad_slot_feed_layout'  => array( 'label' => __( 'Fil — clé de mise en page', 'xpress-congo' ), 'default' => '-fb+5w+4e-db+86', 'section' => 'xc_ads_section' ),
+		'xc_ad_slot_article'      => array( 'label' => __( 'Article, dans le texte — identifiant du bloc', 'xpress-congo' ), 'default' => '', 'type' => 'digits', 'section' => 'xc_ads_section', 'description' => __( 'Annonce « dans l\'article », format fluide.', 'xpress-congo' ) ),
+		'xc_ad_slot_article_layout' => array( 'label' => __( 'Article — clé de mise en page', 'xpress-congo' ), 'default' => '-fb+5w+4e-db+86', 'section' => 'xc_ads_section' ),
+		'xc_ad_after_paragraph'   => array( 'label' => __( 'Insertion dans l\'article après le paragraphe n°', 'xpress-congo' ), 'default' => 3, 'type' => 'number', 'input_attrs' => array( 'min' => 2, 'max' => 8, 'step' => 1 ), 'section' => 'xc_ads_section' ),
+		'xc_ad_slot_sidebar'      => array( 'label' => __( 'Colonne latérale — identifiant du bloc', 'xpress-congo' ), 'default' => '', 'type' => 'digits', 'section' => 'xc_ads_section', 'description' => __( 'Demi-page 300 × 600.', 'xpress-congo' ) ),
+		'xc_ad_slot_footer'       => array( 'label' => __( 'Avant le pied de page — identifiant du bloc', 'xpress-congo' ), 'default' => '', 'type' => 'digits', 'section' => 'xc_ads_section', 'description' => __( 'Rectangle 300 × 250 (jamais cumulé avec l\'annonce d\'article).', 'xpress-congo' ) ),
+		'xc_ad_label'             => array( 'label' => __( 'Afficher le libellé « Publicité »', 'xpress-congo' ), 'default' => 1, 'type' => 'checkbox', 'section' => 'xc_ads_section', 'description' => __( 'Obligatoire pour les annonces natives ; recommandé partout.', 'xpress-congo' ) ),
+		'xc_ad_channel'           => array( 'label' => __( 'Canal d\'URL (facultatif)', 'xpress-congo' ), 'default' => '', 'type' => 'digits', 'section' => 'xc_ads_section' ),
+		'xc_ad_test'              => array( 'label' => __( 'Mode test (data-adtest="on")', 'xpress-congo' ), 'default' => 0, 'type' => 'checkbox', 'section' => 'xc_ads_section', 'description' => __( 'À cocher pendant vos essais : les annonces affichées ne génèrent aucun revenu.', 'xpress-congo' ) ),
+
 		'xc_ticker_show'     => array( 'label' => __( 'Afficher le bandeau défilant', 'xpress-congo' ), 'default' => 1, 'type' => 'checkbox', 'section' => 'xc_ticker_section' ),
 		'xc_ticker_all'      => array( 'label' => __( 'Afficher aussi sur les pages d\'article', 'xpress-congo' ), 'default' => 0, 'type' => 'checkbox', 'section' => 'xc_ticker_section' ),
 		'xc_ticker_label'    => array( 'label' => __( 'Libellé du bandeau défilant', 'xpress-congo' ), 'default' => 'Dernières minutes', 'section' => 'xc_ticker_section' ),
@@ -161,11 +183,16 @@ function xc_customize_register( $wp_customize ) {
 			'section' => isset( $conf['section'] ) ? $conf['section'] : 'xc_options',
 			'type'    => 'text',
 		);
+		if ( isset( $conf['description'] ) ) {
+			$control['description'] = $conf['description'];
+		}
 		if ( 'checkbox' === $type ) {
 			$control['type'] = 'checkbox';
 		} elseif ( 'number' === $type ) {
 			$control['type']       = 'number';
 			$control['input_attrs'] = isset( $conf['input_attrs'] ) ? $conf['input_attrs'] : array( 'min' => 1, 'step' => 1 );
+		} elseif ( 'digits' === $type ) {
+			$control['input_attrs'] = array( 'inputmode' => 'numeric', 'autocomplete' => 'off', 'placeholder' => '0123456789' );
 		} elseif ( 'category' === $type ) {
 			$control['type']    = 'select';
 			$control['choices'] = xc_category_choices();
@@ -188,6 +215,9 @@ function xc_sanitize_callback( $type ) {
 	if ( 'number' === $type ) {
 		return 'absint';
 	}
+	if ( 'digits' === $type ) {
+		return 'xc_sanitize_digits';
+	}
 	if ( 'category' === $type ) {
 		return 'sanitize_key';
 	}
@@ -199,6 +229,13 @@ function xc_sanitize_callback( $type ) {
  */
 function xc_sanitize_checkbox( $value ) {
 	return ( isset( $value ) && ( true === $value || 1 === $value || '1' === $value ) ) ? 1 : 0;
+}
+
+/**
+ * Identifiant de bloc AdSense : uniquement des chiffres.
+ */
+function xc_sanitize_digits( $value ) {
+	return preg_replace( '/[^0-9]/', '', (string) $value );
 }
 
 /**
@@ -734,3 +771,382 @@ function xc_ticker( $args = array() ) {
 	</section>
 	<?php
 }
+
+/* -------------------------------------------------------------------------
+ * 12. Publicité — Google AdSense (formats, densité, CLS, consentement)
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Formats d'annonces pris en charge, avec l'espace réservé côté CSS.
+ *
+ * Les hauteurs minimales correspondent aux tailles réellement servies par
+ * AdSense selon la largeur de l'écran : sans réservation, l'annonce qui
+ * arrive plus tard décale la page (Core Web Vitals / CLS).
+ *
+ * @return array
+ */
+function xc_ad_formats() {
+	return array(
+		'leaderboard' => array(
+			'label'  => __( 'Bannière haute', 'xpress-congo' ),
+			'sizes'  => '320 × 100 · 728 × 90 · 970 × 250',
+			'format' => 'auto',
+			'full'   => true,
+			'wide'   => true,
+		),
+		'rectangle'   => array(
+			'label'  => __( 'Rectangle', 'xpress-congo' ),
+			'sizes'  => '320 × 100 · 300 × 250',
+			'format' => 'auto',
+		),
+		'halfpage'    => array(
+			'label'  => __( 'Demi-page', 'xpress-congo' ),
+			'sizes'  => '300 × 250 · 300 × 600',
+			'format' => 'auto',
+		),
+		'infeed'      => array(
+			'label'     => __( 'Annonce dans le fil', 'xpress-congo' ),
+			'sizes'     => 'native fluide',
+			'format'    => 'fluid',
+			'layout'    => true,
+			'label_req' => true,
+		),
+		'inarticle'   => array(
+			'label'     => __( 'Annonce dans l\'article', 'xpress-congo' ),
+			'sizes'     => 'fluide · 336 × 280',
+			'format'    => 'fluid',
+			'layout'    => true,
+			'label_req' => true,
+		),
+	);
+}
+
+/**
+ * Emplacements du site : format, ID d'annonce et chargement différé.
+ *
+ * Un emplacement n'est imprimé que si son identifiant de bloc est renseigné
+ * dans le Customizer — remplir le champ suffit donc à l'activer.
+ *
+ * @return array
+ */
+function xc_ad_slots() {
+	return array(
+		'below_header' => array(
+			'format' => 'leaderboard',
+			'mod'    => 'xc_ad_slot_header',
+			'name'   => __( 'Sous l\'en-tête (bannière large)', 'xpress-congo' ),
+			'lazy'   => false,
+		),
+		'hero'         => array(
+			'format' => 'rectangle',
+			'mod'    => 'xc_ad_slot_hero',
+			'name'   => __( 'Accueil — colonne de droite', 'xpress-congo' ),
+			'lazy'   => true,
+		),
+		'feed'         => array(
+			'format'   => 'infeed',
+			'mod'      => 'xc_ad_slot_feed',
+			'layout'   => 'xc_ad_slot_feed_layout',
+			'name'     => __( 'Accueil — insérée dans une rubrique', 'xpress-congo' ),
+			'lazy'     => true,
+			'max_page' => 1,
+		),
+		'in_article'   => array(
+			'format' => 'inarticle',
+			'mod'    => 'xc_ad_slot_article',
+			'layout' => 'xc_ad_slot_article_layout',
+			'name'   => __( 'Article — dans le corps du texte', 'xpress-congo' ),
+			'lazy'   => true,
+		),
+		'sidebar'      => array(
+			'format' => 'halfpage',
+			'mod'    => 'xc_ad_slot_sidebar',
+			'name'   => __( 'Article — colonne latérale (demi-page)', 'xpress-congo' ),
+			'lazy'   => true,
+		),
+		'before_footer' => array(
+			'format' => 'rectangle',
+			'mod'    => 'xc_ad_slot_footer',
+			'name'   => __( 'Avant le pied de page', 'xpress-congo' ),
+			'lazy'   => true,
+			'skip_singular' => true,
+		),
+	);
+}
+
+/**
+ * Identifiant éditeur normalisé (ca-pub-XXXXXXXXXXXXXXXX).
+ *
+ * @return string Vide si absent ou invalide.
+ */
+function xc_adsense_client() {
+	$raw = trim( (string) xc_opt( 'xc_ad_client', '' ) );
+	if ( '' === $raw ) {
+		return '';
+	}
+	$raw = preg_replace( '/\s+/', '', $raw );
+	if ( preg_match( '/^ca-pub-\d{6,20}$/', $raw ) ) {
+		return $raw;
+	}
+	if ( preg_match( '/^\d{6,20}$/', $raw ) ) {
+		return 'ca-pub-' . $raw;
+	}
+	return '';
+}
+
+/**
+ * La publicité est-elle activée globalement ?
+ */
+function xc_ads_enabled() {
+	if ( ! (int) get_theme_mod( 'xc_ads_enabled', 0 ) ) {
+		return false;
+	}
+	return (bool) xc_adsense_client();
+}
+
+/**
+ * Un emplacement est-il prêt à être servi ?
+ *
+ * @param string $slot Clé de xc_ad_slots().
+ * @return bool
+ */
+function xc_ad_ready( $slot ) {
+	$slots = xc_ad_slots();
+	if ( empty( $slots[ $slot ] ) ) {
+		return false;
+	}
+	$conf = $slots[ $slot ];
+	if ( ! empty( $conf['skip_singular'] ) && is_singular() ) {
+		return false;
+	}
+	return '' !== trim( (string) get_theme_mod( $conf['mod'], '' ) );
+}
+
+/**
+ * Pages où l'on peut insérer des annonces (politique Google : pas de pub sur
+ * les pages pauvres en contenu, ni sur les pages d'erreur).
+ *
+ * @return bool
+ */
+function xc_ads_allowed() {
+	if ( is_404() || ( is_search() && ! have_posts() ) ) {
+		return false;
+	}
+	if ( is_feed() || is_trackback() || is_robots() ) {
+		return false;
+	}
+	if ( ! empty( $GLOBALS['post'] ) && is_singular() ) {
+		$words = str_word_count( wp_strip_all_tags( (string) get_post_field( 'post_content', get_the_ID() ) ) );
+		if ( $words < (int) apply_filters( 'xc_ads_min_words', 200 ) ) {
+			return false;
+		}
+	}
+	return (bool) apply_filters( 'xc_ads_allowed', true );
+}
+
+/**
+ * Affiche-t-on les réservations vides (maquette) ? Réservé aux éditeurs.
+ */
+function xc_ad_show_placeholder() {
+	$show = is_user_logged_in() && current_user_can( 'manage_options' );
+	return (bool) apply_filters( 'xc_ads_show_placeholders', $show );
+}
+
+/**
+ * Libellé « Publicité » — obligatoire pour les formats natifs (fil / article).
+ *
+ * @param array $conf Format.
+ * @return string
+ */
+function xc_ad_label( $conf ) {
+	if ( ! get_theme_mod( 'xc_ad_label', 1 ) && empty( $conf['label_req'] ) ) {
+		return '';
+	}
+	return __( 'Publicité', 'xpress-congo' );
+}
+
+/**
+ * Imprime un emplacement publicitaire conforme AdSense.
+ *
+ * @param string $slot  Clé de xc_ad_slots().
+ * @param array  $args  extra : 'class'.
+ * @return string|void
+ */
+function xc_ad( $slot, $args = array() ) {
+	$slots   = xc_ad_slots();
+	$formats = xc_ad_formats();
+	if ( empty( $slots[ $slot ] ) || empty( $formats[ $slots[ $slot ]['format'] ] ) ) {
+		return;
+	}
+	$conf = $formats[ $slots[ $slot ]['format'] ];
+	$meta = $slots[ $slot ];
+
+	// Densité maximale par page (recommandation Google : 3 annonces de contenu).
+	static $served = array();
+	$served[ $slot ] = isset( $served[ $slot ] ) ? $served[ $slot ] + 1 : 1;
+	$max             = (int) apply_filters( 'xc_ad_max_per_page', isset( $meta['max_page'] ) ? $meta['max_page'] : 0, $slot );
+	if ( $max > 0 && $served[ $slot ] > $max ) {
+		return;
+	}
+
+	$ready    = xc_ad_ready( $slot ) && xc_ads_enabled() && xc_ads_allowed();
+	$show_mb  = ! $ready && xc_ad_show_placeholder() && xc_ad_slot_exists( $slot );
+	if ( ! $ready && ! $show_mb ) {
+		return;
+	}
+
+	$client   = xc_adsense_client();
+	$slot_id  = preg_replace( '/[^0-9]/', '', (string) get_theme_mod( $meta['mod'], '' ) );
+	$format   = $conf['format'];
+	$layout   = ! empty( $conf['layout'] ) && ! empty( $meta['layout'] )
+		? trim( (string) get_theme_mod( $meta['layout'], '' ) )
+		: '';
+	$channel  = trim( (string) xc_opt( 'xc_ad_channel', '' ) );
+	$test     = (int) get_theme_mod( 'xc_ad_test', 0 );
+	$label    = xc_ad_label( $conf );
+	// Modificateur de rendu : fluide (natif) ou responsive (tailles fixes).
+	$render   = 'fluid' === $conf['format'] ? 'fluid' : 'responsive';
+	$classes  = 'xc-ad xc-ad--' . esc_attr( $slot ) . ' xc-ad--' . $render;
+	$classes .= $ready ? '' : ' is-placeholder';
+	$classes .= ! empty( $conf['wide'] ) ? ' is-wide' : '';
+	$extra    = isset( $args['class'] ) ? ' ' . esc_attr( $args['class'] ) : '';
+
+	$out  = '<aside class="' . $classes . $extra . '" data-xc-ad="' . esc_attr( $slot ) . '" aria-label="' . esc_attr( $conf['label'] ) . '"' . ( $ready ? ' data-xc-ad-ready="1"' : '' ) . '>';
+	if ( '' !== $label ) {
+		$out .= '<span class="xc-ad__label">' . esc_html( $label ) . '</span>';
+	}
+	$out .= '<div class="xc-ad__box">';
+
+	if ( $ready ) {
+		$attrs = 'class="adsbygoogle"'
+			. ' style="display:block"'
+			. ' data-ad-client="' . esc_attr( $client ) . '"'
+			. ' data-ad-slot="' . esc_attr( $slot_id ) . '"'
+			. ' data-ad-format="' . esc_attr( $format ) . '"';
+		if ( 'auto' === $format ) {
+			$attrs .= ' data-full-width-responsive="true"';
+		}
+		if ( $layout ) {
+			$attrs .= ' data-ad-layout-key="' . esc_attr( $layout ) . '"';
+		}
+		if ( $channel ) {
+			$attrs .= ' data-ad-channel="' . esc_attr( preg_replace( '/[^0-9]/', '', $channel ) ) . '"';
+		}
+		if ( $test ) {
+			$attrs .= ' data-adtest="on"';
+		}
+		if ( ! empty( $meta['lazy'] ) ) {
+			$attrs .= ' data-xc-ad-lazy';
+		}
+		$out .= '<ins ' . $attrs . '></ins>';
+		// Les unités du haut de page sont poussées immédiatement (extrait officiel Google),
+		// les autres le sont au défilement par assets/js/main.js.
+		if ( empty( $meta['lazy'] ) ) {
+			$out .= '<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>';
+		}
+	} else {
+		$out .= '<span class="xc-ad__hint">' . esc_html( $conf['label'] ) . ' — ' . esc_html( $conf['sizes'] ) . '</span>';
+		$out .= '<span class="xc-ad__note">' . esc_html__( 'Emplacement réservé : renseignez l\'identifiant du bloc dans Réglages → Xpress Congo → Publicité', 'xpress-congo' ) . '</span>';
+	}
+
+	$out .= '</div></aside>';
+
+	if ( isset( $args['echo'] ) && false === $args['echo'] ) {
+		return $out;
+	}
+	echo $out; // phpcs:ignore WordPress.Security.EscapeOutput
+}
+
+/**
+ * L'emplacement existe-t-il (même non configuré) ? Sert à la maquette éditeur.
+ *
+ * @param string $slot Clé.
+ * @return bool
+ */
+function xc_ad_slot_exists( $slot ) {
+	$slots = xc_ad_slots();
+	if ( empty( $slots[ $slot ] ) ) {
+		return false;
+	}
+	$conf = $slots[ $slot ];
+	if ( ! empty( $conf['skip_singular'] ) && is_singular() ) {
+		return false;
+	}
+	return true;
+}
+
+/**
+ * Script AdSense unique, chargé en asynchrone dans le <head>.
+ */
+function xc_ad_script() {
+	if ( ! xc_ads_enabled() || ! xc_ads_allowed() ) {
+		return;
+	}
+	$client = xc_adsense_client();
+	$url    = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' . rawurlencode( $client );
+
+	// Paramètres additionnels éventuels (expérimentations, correlator…).
+	$url .= (string) apply_filters( 'xc_adsense_script_params', '' );
+
+	// Un seul et unique tag par page : c'est une exigence Google. Le contrôle
+	// « Expérience utilisateur renforcée » (UEP) s'active depuis le tableau de
+	// bord AdSense, il ne nécessite pas second script.
+	echo '<script async src="' . esc_url( $url ) . '" crossorigin="anonymous"></script>' . "\n";
+}
+add_action( 'wp_head', 'xc_ad_script', 1 );
+
+/**
+ * Prises de contact réseau anticipées vers la régie.
+ *
+ * @param array  $urls        URLs.
+ * @param string $relation_type Relation.
+ * @return array
+ */
+function xc_ad_resource_hints( $urls, $relation_type ) {
+	if ( 'preconnect' === $relation_type && xc_ads_enabled() ) {
+		$urls[] = 'https://pagead2.googlesyndication.com';
+		$urls[] = 'https://googleads.g.doubleclick.net';
+		$urls[] = 'https://adservice.google.com';
+	}
+	return $urls;
+}
+add_filter( 'wp_resource_hints', 'xc_ad_resource_hints', 10, 2 );
+
+/**
+ * Insertion « dans l'article » après un paragraphe, sans casser le balisage.
+ *
+ * @param string $content Contenu.
+ * @return string
+ */
+function xc_ad_in_content( $content ) {
+	if ( is_admin() || ! is_main_query() || ! is_singular( 'post' ) ) {
+		return $content;
+	}
+	if ( ! xc_ad_ready( 'in_article' ) || ! xc_ads_enabled() || ! xc_ads_allowed() ) {
+		return $content;
+	}
+	$after = max( 2, (int) get_theme_mod( 'xc_ad_after_paragraph', 3 ) );
+	if ( false === strpos( $content, '</p>' ) ) {
+		return $content;
+	}
+	$parts      = explode( '</p>', $content );
+	$paragraphs = count( $parts ) - 1; // nombre de </p> réellement présents
+	if ( $paragraphs <= $after ) {
+		return $content; // article trop court pour y insérer une annonce
+	}
+	$ad = xc_ad( 'in_article', array( 'echo' => false ) );
+	if ( ! $ad ) {
+		return $content;
+	}
+
+	// On recolle bloc par bloc, en glissant l'annonce après le nième paragraphe.
+	$out = '';
+	foreach ( $parts as $i => $part ) {
+		$out .= ( $i < $paragraphs ) ? $part . '</p>' : $part;
+		if ( $i === $after - 1 ) {
+			$out .= $ad;
+		}
+	}
+	return $out;
+}
+add_filter( 'the_content', 'xc_ad_in_content', 12 );

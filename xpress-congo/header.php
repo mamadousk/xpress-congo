@@ -113,6 +113,9 @@
 	<?php
 	// Bandeau « dernières minutes » : défilement infini (voir xc_ticker()).
 	xc_ticker();
+
+	// Emplacement AdSense « sous l'en-tête » (bannière large, poussée immédiate).
+	xc_ad( 'below_header' );
 	?>
 
 	<div class="xc-progress" aria-hidden="true"><span class="xc-progress__bar"></span></div>

@@ -214,8 +214,56 @@ def section(title, slug, body, more="Tout voir"):
 		</section>""" % (slug, e(title), e(more), body)
 
 
-def grid(items, cls="xc-grid-3"):
-    return '<div class="%s">%s\n\t\t</div>' % (cls, "".join(card(a) for a in items))
+AD_SLOTS = {
+    "below_header": ("Bannière haute", "320 × 100 · 728 × 90 · 970 × 250", "auto"),
+    "hero": ("Rectangle", "320 × 100 · 300 × 250", "auto"),
+    "feed": ("Annonce dans le fil", "native fluide", "fluid"),
+    "in_article": ("Annonce dans l'article", "fluide · 336 × 280", "fluid"),
+    "sidebar": ("Demi-page", "300 × 250 · 300 × 600", "auto"),
+    "before_footer": ("Rectangle", "320 × 100 · 300 × 250", "auto"),
+}
+
+# Unités poussées dès le chargement (extrait officiel) vs chargées au défilement.
+AD_INLINE_PUSH = ("below_header",)
+
+
+def ad(slot, filled=False, client="ca-pub-1234567890123456", slot_id="1234567890"):
+    """Markup d'un emplacement, calqué sur xc_ad() : maquette ou annonce réelle."""
+    label, sizes, fmt = AD_SLOTS[slot]
+    render = "fluid" if fmt == "fluid" else "responsive"
+    cls = "xc-ad xc-ad--%s xc-ad--%s" % (slot, render)
+    if slot == "below_header":
+        cls += " is-wide"
+    out = '\t<aside class="%s%s" data-xc-ad="%s" aria-label="%s"%s>\n' % (
+        cls, "" if filled else " is-placeholder", slot, e(label),
+        ' data-xc-ad-ready="1"' if filled else "")
+    out += '\t\t<span class="xc-ad__label">Publicité</span>\n'
+    out += '\t\t<div class="xc-ad__box">\n'
+    if filled:
+        attrs = ('class="adsbygoogle" style="display:block" data-ad-client="%s" '
+                 'data-ad-slot="%s" data-ad-format="%s"') % (client, slot_id, fmt)
+        if fmt == "auto":
+            attrs += ' data-full-width-responsive="true"'
+        if slot not in AD_INLINE_PUSH:
+            attrs += " data-xc-ad-lazy"
+        out += '\t\t\t<ins %s></ins>\n' % attrs
+        if slot in AD_INLINE_PUSH:
+            out += '\t\t\t<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>\n'
+    else:
+        out += '\t\t\t<span class="xc-ad__hint">%s — %s</span>\n' % (e(label), e(sizes))
+        out += ('\t\t\t<span class="xc-ad__note">Emplacement réservé : renseignez l\'identifiant '
+                'du bloc dans Réglages → Xpress Congo → Publicité</span>\n')
+    out += '\t\t</div>\n\t</aside>\n'
+    return out
+
+
+def grid(items, cls="xc-grid-3", ad_after=None):
+    parts = []
+    for i, a in enumerate(items, 1):
+        parts.append(card(a))
+        if ad_after == i:
+            parts.append("\n\t\t\t" + ad("feed"))
+    return '<div class="%s">%s\n\t\t</div>' % (cls, "".join(parts))
 
 
 HEAD = """<!DOCTYPE html>
@@ -342,7 +390,7 @@ def hero():
 					</a>
 					<div class="xc-lead__body">
 						%s
-						<h1 class="xc-lead__title"><a href="#">%s</a></h1>
+						<h1 class="xc-lead__title"><a href="article.html">%s</a></h1>
 						<p class="xc-lead__excerpt">%s</p>
 						<div class="xc-meta"><time class="xc-entry-date" datetime="2025-12-15">%s</time><span class="xc-meta__sep">·</span><span>%s</span></div>
 					</div>
@@ -351,7 +399,7 @@ def hero():
 				</div>
 			</div>
 """ % (placeholder("16x9", LEAD["cat"], mono=False), kicker(LEAD["cat"], LEAD["slug"]), e(LEAD["t"]),
-       e(LEAD["dek"]), LEAD["time"], LEAD["rt"], side)
+       e(LEAD["dek"]), LEAD["time"], LEAD["rt"], side + "\n\t\t\t\t\t" + ad("hero"))
 
 
 def body():
@@ -360,16 +408,21 @@ def body():
     out.append('<div class="xc-front-secondary">%s\n\t\t\t</div>'
                % "".join(card(a, words=16) for a in SECONDARY))
 
-    # RDC : layout "split" (deux cartes + liste + encart pub)
+    # RDC : layout "split" (deux cartes + liste + module éditorial « Les plus lus »)
+    popular = ('<aside class="xc-widget"><h3 class="xc-widget__title">Les plus lus</h3>'
+               '<ol class="xc-numbered">'
+               + "".join('<li><a href="#">%s</a></li>' % t for t in RDC_LIST[:4])
+               + '</ol></aside>')
+    rdc_list = "".join(
+        '<li><h4 class="xc-list__title"><a href="#">%s</a></h4>'
+        '<time datetime="2025-12-14">%s</time></li>' % (e(t), "14 décembre 2025")
+        for t in RDC_LIST)
     rdc_body = ('<div class="xc-split"><div class="xc-grid-2">%s'
                 '<ul class="xc-list">%s</ul></div>'
-                '<aside class="xc-side-bar"><div class="xc-ad">Emplacement publicitaire — 300 × 250</div></aside></div>'
-                % ("".join(card(a) for a in RDC),
-                   "".join('<li><h4 class="xc-list__title"><a href="#">%s</a></h4>'
-                           '<time datetime="2025-12-14">%s</time></li>' % (e(t), "14 décembre 2025")
-                           for t in RDC_LIST)))
+                '<aside class="xc-side-bar">%s</aside></div>'
+                % ("".join(card(a) for a in RDC), rdc_list, popular))
     out.append(section("Actualité RDC", "rdc", rdc_body))
-    out.append(section("Afrique", "afrique", grid(AFRIQUE)))
+    out.append(section("Afrique", "afrique", grid(AFRIQUE, ad_after=2)))
     out.append(section("International", "international", grid(INTER)))
 
     out.append("""
@@ -470,8 +523,119 @@ YEST_ISO = time.strftime("%Y-%m-%d", time.localtime(NOW - 86400))
 YEAR = str(time.localtime(NOW).tm_year)
 
 
+PARAGRAPHS = [
+	"À Kinshasa, comme dans plusieurs chefs-lieux de province, le transport urbain repose "
+	"aujourd'hui sur une mosaïque d'acteurs informels : taxis collectifs, mototaxis et minibus "
+	"qui fixent leurs tarifs selon l'heure, l'état de la chaussée et la disponibilité du carburant. "
+	"Aucun de ces paramètres n'est publié, et c'est précisément ce manque de lisibilité que le nouveau "
+	"cadre réglementaire cherche à corriger.",
+
+	"Le texte adopté prévoit d'abord une obligation d'affichage des grilles tarifaires, commune par "
+	"commune, avec une révision trimestrielle indexée sur un panier de référence. Les conducteurs "
+	"conservent la main sur leur activité, mais doivent s'enregistrer auprès d'un guichet unique qui "
+	"délivre une plaque professionnelle et une attestation d'assurance.",
+
+	"Deuxième pilier : la donnée. Les exploitants de parkings et les coopératives devront transmettre "
+	"chaque mois un comptage de véhicules et de trajets. Ces éléments permettront d'arbitrer les "
+	"investissements — couloirs bus, pistes cyclables, feux intelligents — sans repartir de zéro à "
+	"chaque plan directeur.",
+
+	"Reste la question du financement. Les recettes attendues de l'immatriculation nouvelle couvrent "
+	"environ un tiers du dispositif ; le solde repose sur un fonds d'appui dont les premiers "
+	"décaissements ne sont pas attendus avant le second trimestre. D'ici là, la charge opérationnelle "
+	"reviendra aux communes, dont plusieurs disposent d'un service de transport déjà saturé.",
+
+	"Les organisations de conducteurs, consultées en amont, saluent la méthode mais s'inquiètent des "
+	"délais. « Nous n'avons rien contre la régulation, résume l'un d'entre eux ; nous voulons savoir "
+	"qui contrôle, et avec quels moyens ». Le gouvernement dispose de six mois pour publier les "
+	"textes d'application — un calendrier que la majorité juge tenable, l'opposition ambitieux.",
+]
+
+CAPTION = "Un taxi collectif sur l'avenue du Révérend Père Kimbangu, à Kinshasa. — Photo : Xpress Congo"
+
+
+def article():
+    corps = "".join("<p>%s</p>" % e(p) for p in PARAGRAPHS[:2])
+    corps += "\n\t\t\t\t\t" + ad("in_article").strip() + "\n\t\t\t\t\t"
+    corps += "".join("<p>%s</p>" % e(p) for p in PARAGRAPHS[2:])
+
+    side = """
+				<aside class="xc-sidebar" aria-label="Colonne latérale">
+					<section class="xc-widget">
+						<h2 class="xc-widget__title">À la une</h2>
+						<ul>%s</ul>
+					</section>
+					%s
+				</aside>""" % (
+        "".join("<li><a href=\"#\">%s</a></li>" % e(s["t"]) for s in SIDE[:4]),
+        ad("sidebar").strip())
+
+    return """<!DOCTYPE html>
+<html lang="fr-FR" class="no-js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transport urbain : ce que change la nouvelle grille — XPRESS CONGO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme/style.css">
+<script>document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
+</head>
+<body class="post-template-default single single-post postid-42 single-format-standard">
+<a class="skip-link" href="#xc-content">Aller au contenu</a>
+<div id="page" class="xc-site">
+""" + TOPBAR + HEADER + ticker() + ad("below_header") + """
+	<main id="xc-content" class="xc-main">
+		<div class="xc-container">
+			<article class="post-42 type-post status-publish format-standard has-post-thumbnail">
+				<header class="xc-article-hero">
+					<div class="xc-article-hero__top">
+						""" + kicker("Actualité RDC", "rdc") + """
+					</div>
+					<h1>Transport urbain : ce que change vraiment la nouvelle grille tarifaire</h1>
+					<p class="xc-dek">Affichage obligatoire des prix, immatriculation professionnelle et
+					données de trafic : le cadre adopté par l'Assemblée provinciale redéfinit les règles
+					du transport cinétique, sans trancher la question du financement.</p>
+					<div class="xc-article-meta">
+						<span class="xc-article-meta__author"><span>Trésor Kabongo</span></span>
+						<span class="xc-meta__sep">·</span><span>Publié aujourd'hui à 07:33</span>
+						<span class="xc-meta__sep">·</span><span>6 min de lecture</span>
+						<span class="xc-article-meta__spacer"></span>
+						<span class="xc-share"><a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.7-3.9 1.1 0 2.2.2 2.2.2v2.4h-1.2c-1.2 0-1.6.8-1.6 1.6V12h2.7l-.4 2.9h-2.3v7A10 10 0 0 0 22 12Z"/></svg></a><a href="#" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.4A10 10 0 1 0 12 2Z"/></svg></a></span>
+					</div>
+				</header>
+				<figure class="xc-article-figure">
+					""" + placeholder("16x9", "Actualité RDC", mono=False) + """
+					<figcaption class="xc-caption">""" + e(CAPTION) + """</figcaption>
+				</figure>
+				<div class="xc-split">
+					<div>
+						<div class="xc-entry">
+							""" + corps + """
+						</div>
+						<div class="xc-tags"><a href="#">Transport</a><a href="#">Kinshasa</a><a href="#">Politique urbaine</a></div>
+						<div class="xc-author-box">
+							<div><h3>Trésor Kabongo</h3><p>Journaliste à la rédaction de Xpress Congo, en charge des questions urbaines.</p></div>
+						</div>
+					</div>
+					""" + side + """
+				</div>
+			</article>
+		</div>
+	</main>
+""" + FOOTER
+
+
 def build():
-    doc = HEAD + TOPBAR + HEADER + ticker() + body() + FOOTER
+    # Aperçu : tous les emplacements sont montrés en « maquette » (cadre réservé,
+    # format et dimensions). Le snippet réel est produit par xc_ad() dès qu'un
+    # identifiant de bloc est renseigné dans le Customizer.
+    doc = (HEAD + TOPBAR + HEADER + ticker()
+           + ad("below_header")
+           + body()
+           + ad("before_footer")
+           + FOOTER)
     # Dates cohérentes avec l'horloge de la machine (démo fidèle au thème).
     doc = (doc.replace("Mardi 15 d" + chr(233) + "cembre 2025", fr_date())
               .replace("15 d" + chr(233) + "cembre 2025", TODAY)
@@ -489,6 +653,13 @@ def build():
     dest = os.path.join(here, "index.html")
     with open(dest, "w", encoding="utf-8") as f:
         f.write(doc)
+
+    # Page article : couvre les emplacements « dans le texte » et « demi-page ».
+    art = article()
+    art_path = os.path.join(here, "article.html")
+    with open(art_path, "w", encoding="utf-8") as f:
+        f.write(art)
+    print("écrit :", art_path, len(art), "octets")
 
     # Copie des fichiers du thème : l'aperçu reste autonome (servi depuis preview/).
     for src, dst in [("../xpress-congo/style.css", "style.css"),

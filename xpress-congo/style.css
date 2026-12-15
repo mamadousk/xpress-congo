@@ -445,8 +445,115 @@ pre { background: var(--xc-navy); color: #e8eefb; padding: 1.2em; border-radius:
 }
 
 /* =========================================================
-   5. BADGES, MÉTADONNÉES, BOUTONS
+   4 bis. EMPLACEMENTS PUBLICITAIRES — GOOGLE ADSENSE
+   ---------------------------------------------------------
+   Chaque bloc réserve la hauteur du format réellement servi
+   selon la largeur d'écran : l'annonce arrive plus tard que le
+   texte, et sans réservation la page se décale (CLS).
    ========================================================= */
+.xc-ad {
+  margin: 0 auto;
+  padding-block: 18px;
+  contain: layout style;
+}
+.xc-ad--below_header,
+.xc-ad--before_footer {
+  max-width: var(--xc-container);
+  margin-inline: auto;
+  padding-inline: var(--xc-wrap);
+}
+.xc-ad--below_header { padding-block: 20px 6px; }
+.xc-ad--before_footer { padding-block: 30px 10px; }
+
+/* Libellé « Publicité » — obligatoire pour les formats natifs, recommandé ailleurs. */
+.xc-ad__label {
+  display: block;
+  font-family: var(--xc-font-head);
+  font-size: .6rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--xc-muted); opacity: .85;
+  margin-bottom: 7px; text-align: center;
+}
+.xc-ad--feed .xc-ad__label, .xc-ad--in_article .xc-ad__label { text-align: left; }
+
+/* Cadre de l'annonce */
+.xc-ad__box {
+  position: relative;
+  margin-inline: auto;
+  display: grid; place-items: center;
+  border-radius: var(--xc-radius-sm);
+  min-height: 100px;                 /* 320 × 100 mobile */
+  background: transparent;
+}
+
+/* --- Bannière large (320×100 · 728×90 · 970×250) --- */
+.xc-ad--below_header .xc-ad__box { width: 100%; max-width: 320px; min-height: 100px; }
+@media (min-width: 600px) {
+  .xc-ad--below_header .xc-ad__box { max-width: 728px; min-height: 90px; }
+}
+@media (min-width: 1000px) {
+  .xc-ad--below_header .xc-ad__box { max-width: 970px; min-height: 250px; }
+}
+
+/* --- Rectangle 300×250 (et 320×100 en dessous de 600 px) --- */
+.xc-ad--hero .xc-ad__box,
+.xc-ad--before_footer .xc-ad__box { width: 100%; max-width: 320px; min-height: 100px; }
+@media (min-width: 600px) {
+  .xc-ad--hero .xc-ad__box,
+  .xc-ad--before_footer .xc-ad__box { max-width: 300px; min-height: 250px; }
+}
+
+/* --- Demi-page 300×600 --- */
+.xc-ad--sidebar .xc-ad__box { width: 100%; max-width: 320px; min-height: 250px; }
+@media (min-width: 1000px) {
+  .xc-ad--sidebar .xc-ad__box { max-width: 300px; min-height: 600px; }
+}
+
+/* --- Formats fluides : annonce dans le fil / dans l'article (.xc-ad--fluid) --- */
+.xc-ad--fluid .xc-ad__box { width: 100%; max-width: 100%; min-height: 220px; }
+@media (min-width: 768px) {
+  .xc-ad--fluid .xc-ad__box { min-height: 280px; }
+}
+/* L'annonce du fil prend le rythme visuel des cartes pour rester native. */
+.xc-ad--feed {
+  display: flex; flex-direction: column; justify-content: flex-start;
+  padding-block: 0; margin-block: 4px;
+}
+.xc-ad--feed .xc-ad__box { border: 1px solid var(--xc-line); background: var(--xc-soft); }
+.xc-ad--in_article { margin-block: 12px; }
+.xc-ad--in_article .xc-ad__box { border: 1px solid var(--xc-line); background: var(--xc-soft); }
+
+/* Personnalisation du rendu natif (couleurs alignées sur la charte). */
+.xc-ad--feed ins.adsbygoogle,
+.xc-ad--in_article ins.adsbygoogle {
+  font-family: var(--xc-font-body) !important;
+  -webkit-text-fill-color: var(--xc-body) !important;
+  background-color: var(--xc-soft) !important;
+  border-color: var(--xc-line) !important;
+}
+
+/* Maquette visible des éditeurs seulement : rien n'est montré aux visiteurs. */
+.xc-ad.is-placeholder .xc-ad__box {
+  border: 1px dashed #c9d4e5;
+  background:
+    repeating-linear-gradient(135deg, rgba(11, 31, 58, .025) 0 12px, transparent 12px 24px),
+    var(--xc-soft);
+  gap: 4px; align-content: center; padding: 14px; text-align: center;
+}
+.xc-ad__hint {
+  font-family: var(--xc-font-head); font-size: .72rem; font-weight: 800;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--xc-navy);
+}
+.xc-ad__note { font-size: .72rem; color: var(--xc-muted); max-width: 46ch; }
+.xc-ad.is-placeholder .xc-ad__label { color: var(--xc-orange-dark); opacity: 1; }
+
+/* Une annonce ne doit jamais toucher directement un lien de navigation. */
+.xc-ad + .xc-section, .xc-section .xc-ad { margin-top: 0; }
+
+/* La régie n'a rien rendu (bloqueur, absence de fill) : on libère l'espace
+   que le thème avait réservé. Un bloc réellement servi n'est jamais masqué. */
+.xc-ad.is-unfilled { display: none; }
+
+
 .xc-kicker {
   display: inline-flex; align-items: center; gap: 7px;
   font-family: var(--xc-font-head); font-size: .7rem; font-weight: 800;
@@ -727,11 +834,7 @@ pre { background: var(--xc-navy); color: #e8eefb; padding: 1.2em; border-radius:
 .xc-widget li { font-size: .92rem; }
 .xc-widget a { color: var(--xc-ink); font-weight: 600; }
 .xc-widget a:hover { color: var(--xc-orange); }
-.xc-ad {
-  display: grid; place-items: center; min-height: 250px; background: var(--xc-soft);
-  border: 1px dashed var(--xc-line); border-radius: var(--xc-radius); color: var(--xc-muted);
-  font-size: .76rem; text-transform: uppercase; letter-spacing: .1em; text-align: center; padding: 16px;
-}
+/* (les emplacements d'annonce sont définis au section 4 bis) */
 
 /* =========================================================
    9. ARCHIVES / PAGES / RECHERCHE
@@ -870,7 +973,7 @@ pre { background: var(--xc-navy); color: #e8eefb; padding: 1.2em; border-radius:
   .xc-ticker__time { padding: 2px 6px; font-size: .62rem; }
 }
 @media print {
-  .xc-topbar, .xc-nav, .xc-footer, .xc-ticker, .xc-share, .xc-newsletter, .xc-sidebar, .xc-to-top { display: none !important; }
+  .xc-topbar, .xc-nav, .xc-footer, .xc-ticker, .xc-share, .xc-newsletter, .xc-sidebar, .xc-to-top, .xc-ad { display: none !important; }
   .xc-entry { max-width: none; }
 }
 

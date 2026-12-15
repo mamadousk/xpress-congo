@@ -262,7 +262,50 @@
       }, 2500);
     }
 
-    /* --- 7. Retour en haut --- */
+    /* --- 7. Annonces AdSense : poussées à l'approche du viewport ---
+       Les unités du haut de page sont déjà poussées par l'extrait officiel
+       (inline). Celles marquées data-xc-ad-lazy ne sont demandées que lorsqu'elles
+       approchent de l'écran : moins de requêtes concurrentes au chargement,
+       Core Web Vitals préservés, et jamais plus d'un push par unité. */
+    var lazyAds = document.querySelectorAll('ins.adsbygoogle[data-xc-ad-lazy]');
+    function pushAd(el) {
+      if (el.getAttribute('data-xc-ad-pushed')) return;
+      el.setAttribute('data-xc-ad-pushed', '1');
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+    }
+    if (lazyAds.length) {
+      var all = Array.prototype.slice.call(lazyAds);
+      if ('IntersectionObserver' in window) {
+        var adIO = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            pushAd(en.target);
+            adIO.unobserve(en.target);
+          });
+        }, { rootMargin: '250px 0px' });
+        all.forEach(function (el) { adIO.observe(el); });
+      } else {
+        all.forEach(pushAd); // pas d'IntersectionObserver : comportement par défaut
+      }
+      // Filet de sécurité : un bandeau jamais atteint (rubrique masquée, iframe
+      // du Customizer…) doit tout de même être demandé.
+      setTimeout(function () { all.forEach(pushAd); }, 5000);
+
+      // Si la régie est appelée mais ne rend rien (bloqueur, absence de fill),
+      // on retire notre propre réservation d'espace : un cadre vide ne doit pas
+      // avaler la page. Aucun élément d'annonce rempli n'est masqué ni modifié,
+      // et on n'intervient pas si le tag AdSense n'est pas présent sur la page.
+      if (document.querySelector('script[src*="adsbygoogle"]')) {
+        setTimeout(function () {
+          Array.prototype.forEach.call(document.querySelectorAll('.xc-ad[data-xc-ad-ready="1"]'), function (unit) {
+            var ins = unit.querySelector('ins.adsbygoogle');
+            if (ins && !ins.querySelector('iframe')) unit.classList.add('is-unfilled');
+          });
+        }, 9000);
+      }
+    }
+
+    /* --- 8. Retour en haut --- */
     var toTop = document.querySelector('.xc-to-top');
     if (toTop) {
       var onScrollTop = function () {
