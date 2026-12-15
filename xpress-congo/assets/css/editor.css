@@ -1,0 +1,38 @@
+/* Styles de l'éditeur de blocs — Xpress Congo */
+:root {
+  --xc-navy: #0b1f3a;
+  --xc-orange: #f26522;
+}
+.editor-styles-wrapper {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+  color: #2c3441;
+  background: #fff;
+}
+.editor-styles-wrapper .wp-block {
+  max-width: 760px;
+}
+.editor-styles-wrapper .wp-block[data-align="wide"] { max-width: 1000px; }
+.editor-styles-wrapper .wp-block[data-align="full"] { max-width: none; }
+.editor-styles-wrapper h1,
+.editor-styles-wrapper h2,
+.editor-styles-wrapper h3,
+.editor-styles-wrapper h4 {
+  font-family: "Archivo", "Inter", sans-serif;
+  font-weight: 800;
+  color: #11161d;
+  letter-spacing: -.015em;
+  line-height: 1.2;
+}
+.editor-styles-wrapper h2 { font-size: 1.75rem; margin-top: 1.9em; }
+.editor-styles-wrapper h3 { font-size: 1.3rem; margin-top: 1.6em; }
+.editor-styles-wrapper blockquote {
+  border-left: 4px solid #f26522;
+  padding-left: 1.2em;
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 1.15em;
+  color: #0b1f3a;
+}
+.editor-styles-wrapper a { color: #d0511a; }
+.editor-styles-wrapper .wp-block-quote { border-left: 4px solid #f26522; }

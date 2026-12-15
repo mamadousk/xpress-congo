@@ -1,0 +1,478 @@
+<?php
+/**
+ * Xpress Congo — fonctions du thème.
+ *
+ * @package Xpress_Congo
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'XC_VERSION', '1.0.0' );
+
+/* -------------------------------------------------------------------------
+ * 1. Configuration du thème
+ * ---------------------------------------------------------------------- */
+function xc_setup() {
+	load_theme_textdomain( 'xpress-congo', get_template_directory() . '/languages' );
+
+	add_theme_support( 'automatic-feed-links' );
+	add_theme_support( 'title-tag' );
+	add_theme_support( 'post-thumbnails' );
+	add_theme_support( 'custom-logo', array(
+		'height'      => 60,
+		'width'       => 260,
+		'flex-height' => true,
+		'flex-width'  => true,
+	) );
+	add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
+	add_theme_support( 'responsive-embeds' );
+	add_theme_support( 'align-wide' );
+	add_theme_support( 'editor-styles' );
+	add_editor_style( 'assets/css/editor.css' );
+	add_theme_support( 'customize-selective-refresh-widgets' );
+
+	add_image_size( 'xc-hero', 1280, 720, true );
+	add_image_size( 'xc-card', 720, 450, true );
+	add_image_size( 'xc-thumb', 300, 300, true );
+
+	register_nav_menus( array(
+		'primary' => __( 'Menu principal (rubriques)', 'xpress-congo' ),
+		'top'     => __( 'Liens du bandeau supérieur', 'xpress-congo' ),
+		'footer_1' => __( 'Pied de page — colonne 1', 'xpress-congo' ),
+		'footer_2' => __( 'Pied de page — colonne 2', 'xpress-congo' ),
+		'footer_3' => __( 'Pied de page — colonne 3', 'xpress-congo' ),
+		'legal'   => __( 'Liens légaux (bas de page)', 'xpress-congo' ),
+	) );
+}
+add_action( 'after_setup_theme', 'xc_setup' );
+
+function xc_content_width() {
+	$GLOBALS['content_width'] = 760;
+}
+add_action( 'after_setup_theme', 'xc_content_width', 0 );
+
+/* -------------------------------------------------------------------------
+ * 2. Scripts et styles
+ * ---------------------------------------------------------------------- */
+function xc_assets() {
+	$families = 'family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap';
+	wp_enqueue_style( 'xc-fonts', 'https://fonts.googleapis.com/css2?' . $families, array(), null );
+	wp_enqueue_style( 'xc-style', get_stylesheet_uri(), array(), XC_VERSION );
+	wp_enqueue_script( 'xc-main', get_template_directory_uri() . '/assets/js/main.js', array(), XC_VERSION, true );
+
+	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
+		wp_enqueue_script( 'comment-reply' );
+	}
+}
+add_action( 'wp_enqueue_scripts', 'xc_assets' );
+
+function xc_resource_hints( $urls, $relation_type ) {
+	if ( 'preconnect' === $relation_type ) {
+		$urls[] = array( 'href' => 'https://fonts.gstatic.com', 'crossorigin' => 'anonymous' );
+		$urls[] = 'https://fonts.googleapis.com';
+	}
+	return $urls;
+}
+add_filter( 'wp_resource_hints', 'xc_resource_hints', 10, 2 );
+
+/* -------------------------------------------------------------------------
+ * 3. Zones de widgets
+ * ---------------------------------------------------------------------- */
+function xc_widgets_init() {
+	register_sidebar( array(
+		'name'          => __( 'Sidebar article', 'xpress-congo' ),
+		'id'            => 'sidebar-article',
+		'description'   => __( 'Colonne de droite des articles (les plus lus, publicité…).', 'xpress-congo' ),
+		'before_widget' => '<section id="%1$s" class="xc-widget %2$s">',
+		'after_widget'  => '</section>',
+		'before_title'  => '<h2 class="xc-widget__title">',
+		'after_title'   => '</h2>',
+	) );
+}
+add_action( 'widgets_init', 'xc_widgets_init' );
+
+/* -------------------------------------------------------------------------
+ * 4. Réglages du Customizer
+ * ---------------------------------------------------------------------- */
+function xc_customize_register( $wp_customize ) {
+	$wp_customize->add_section( 'xc_options', array(
+		'title'    => __( 'Xpress Congo — réglages du site', 'xpress-congo' ),
+		'priority' => 30,
+	) );
+
+	$fields = array(
+		'xc_ticker_label'    => array( 'label' => __( 'Libellé du bandeau défilant', 'xpress-congo' ), 'default' => 'Dernières minutes' ),
+		'xc_newsletter_title'=> array( 'label' => __( 'Titre du bloc newsletter', 'xpress-congo' ), 'default' => 'L\'essentiel de l\'actualité, chaque matin' ),
+		'xc_newsletter_text' => array( 'label' => __( 'Texte du bloc newsletter', 'xpress-congo' ), 'default' => 'Recevez la sélection de la rédaction : ce qui est confirmé, ce qui est en cours de vérification, et ce qu\'il faut retenir.' ),
+		'xc_newsletter_url'  => array( 'label' => __( 'Lien d\'inscription newsletter', 'xpress-congo' ), 'default' => '#newsletter' ),
+		'xc_contact_email'   => array( 'label' => __( 'E-mail de contact (pied de page)', 'xpress-congo' ), 'default' => 'contact@xpresscongo.com' ),
+		'xc_ad_email'        => array( 'label' => __( 'E-mail commercial / publicité', 'xpress-congo' ), 'default' => 'publicite@xpresscongo.com' ),
+		'xc_facebook'        => array( 'label' => __( 'URL Facebook', 'xpress-congo' ), 'default' => '' ),
+		'xc_x'               => array( 'label' => __( 'URL X / Twitter', 'xpress-congo' ), 'default' => '' ),
+		'xc_instagram'       => array( 'label' => __( 'URL Instagram', 'xpress-congo' ), 'default' => '' ),
+		'xc_youtube'         => array( 'label' => __( 'URL YouTube', 'xpress-congo' ), 'default' => '' ),
+		'xc_tiktok'          => array( 'label' => __( 'URL TikTok', 'xpress-congo' ), 'default' => '' ),
+		'xc_linkedin'        => array( 'label' => __( 'URL LinkedIn', 'xpress-congo' ), 'default' => '' ),
+	);
+
+	foreach ( $fields as $key => $conf ) {
+		$wp_customize->add_setting( $key, array(
+			'default'           => $conf['default'],
+			'sanitize_callback' => 'wp_kses_post',
+			'transport'         => 'refresh',
+		) );
+		$wp_customize->add_control( $key, array(
+			'label'   => $conf['label'],
+			'section' => 'xc_options',
+			'type'    => 'text',
+		) );
+	}
+}
+add_action( 'customize_register', 'xc_customize_register' );
+
+/* -------------------------------------------------------------------------
+ * 5. Fonctions utilitaires
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Valeur d'un réglage avec valeur de repli.
+ */
+function xc_opt( $key, $fallback = '' ) {
+	$value = get_theme_mod( $key, $fallback );
+	return ( '' === $value || null === $value ) ? $fallback : $value;
+}
+
+/**
+ * Temps de lecture estimé.
+ */
+function xc_reading_time( $post_id = null ) {
+	$post_id = $post_id ? $post_id : get_the_ID();
+	$words   = str_word_count( wp_strip_all_tags( get_post_field( 'post_content', $post_id ) ) );
+	$minutes = max( 1, (int) round( $words / 220 ) );
+	/* translators: %d: nombre de minutes */
+	return sprintf( _n( '%d min de lecture', '%d min de lecture', $minutes, 'xpress-congo' ), $minutes );
+}
+
+/**
+ * Date de publication au format lisible.
+ */
+function xc_date( $post_id = null ) {
+	$post_id = $post_id ? $post_id : get_the_ID();
+	return sprintf(
+		'<time class="xc-entry-date" datetime="%1$s">%2$s</time>',
+		esc_attr( get_the_date( 'c', $post_id ) ),
+		esc_html( get_the_date( '', $post_id ) )
+	);
+}
+
+/**
+ * Étiquette de rubrique (première catégorie).
+ */
+function xc_category_link( $post_id = null, $class = 'xc-kicker' ) {
+	$post_id = $post_id ? $post_id : get_the_ID();
+	$cats    = get_the_category( $post_id );
+	if ( empty( $cats ) ) {
+		return '';
+	}
+	$cat = $cats[0];
+	return sprintf(
+		'<a class="%1$s" href="%2$s">%3$s</a>',
+		esc_attr( $class ),
+		esc_url( get_category_link( $cat->term_id ) ),
+		esc_html( $cat->name )
+	);
+}
+
+/**
+ * Le contenu est-il signalé comme sponsorisé ?
+ */
+function xc_is_sponsored( $post_id = null ) {
+	$post_id = $post_id ? $post_id : get_the_ID();
+	if ( has_category( array( 'sponsorise', 'sponsorisé', 'publireportage' ), $post_id ) ) {
+		return true;
+	}
+	$tags = get_the_tags( $post_id );
+	if ( $tags ) {
+		foreach ( $tags as $tag ) {
+			if ( in_array( $tag->slug, array( 'sponsorise', 'publireportage', 'partenariat' ), true ) ) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+/**
+ * Badge "Contenu sponsorisé" si nécessaire (obligation de transparence).
+ */
+function xc_sponsored_badge( $post_id = null ) {
+	if ( ! xc_is_sponsored( $post_id ) ) {
+		return;
+	}
+	echo '<span class="xc-badge xc-badge--sponsored">' . esc_html__( 'Contenu sponsorisé', 'xpress-congo' ) . '</span>';
+}
+
+/**
+ * Image mise en avant avec repli graphique aux couleurs de la marque.
+ *
+ * @param string $size    Taille d'image.
+ * @param string $ratio   Classe de ratio (16x9, 4x3, 1x1).
+ * @param bool   $link    Envelopper dans un lien.
+ */
+function xc_thumbnail( $size = 'xc-card', $ratio = '16x9', $link = true ) {
+	$ratio_class = 'xc-thumb--' . str_replace( 'x', 'x', $ratio );
+	$open  = $link ? '<a class="xc-thumb xc-thumb--' . esc_attr( $ratio ) . '" href="' . esc_url( get_permalink() ) . '" tabindex="-1" aria-hidden="true">' : '<div class="xc-thumb xc-thumb--' . esc_attr( $ratio ) . '">';
+	$close = $link ? '</a>' : '</div>';
+
+	if ( has_post_thumbnail() ) {
+		echo $open; // phpcs:ignore WordPress.Security.EscapeOutput
+		the_post_thumbnail( $size, array( 'loading' => 'lazy' ) );
+		echo $close; // phpcs:ignore WordPress.Security.EscapeOutput
+		return;
+	}
+
+	echo '<div class="xc-thumb xc-thumb--' . esc_attr( $ratio ) . ' xc-thumb--placeholder" aria-hidden="true"><span>Xpress Congo</span></div>';
+}
+
+/**
+ * Nom de l'auteur avec avatar.
+ */
+function xc_author_inline() {
+	$author_id = get_the_author_meta( 'ID' );
+	$avatar    = get_avatar( $author_id, 34, '', '', array( 'class' => 'avatar' ) );
+	printf(
+		'<span class="xc-article-meta__author">%1$s<span>%2$s</span></span>',
+		$avatar, // phpcs:ignore WordPress.Security.EscapeOutput
+		esc_html( get_the_author() )
+	);
+}
+
+/**
+ * Boutons de partage (sans script tiers — RGPD friendly).
+ */
+function xc_share_buttons() {
+	$url   = rawurlencode( get_permalink() );
+	$title = rawurlencode( wp_strip_all_tags( get_the_title() ) );
+	?>
+	<div class="xc-share" aria-label="<?php esc_attr_e( 'Partager cet article', 'xpress-congo' ); ?>">
+		<a href="<?php echo esc_url( 'https://www.facebook.com/sharer/sharer.php?u=' . $url ); ?>" target="_blank" rel="noopener noreferrer" title="Facebook">
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.7-3.9 1.1 0 2.2.2 2.2.2v2.4h-1.2c-1.2 0-1.6.8-1.6 1.6V12h2.7l-.4 2.9h-2.3v7A10 10 0 0 0 22 12Z"/></svg>
+			<span class="xc-sr-only">Facebook</span>
+		</a>
+		<a href="<?php echo esc_url( 'https://api.whatsapp.com/send?text=' . $title . '%20' . $url ); ?>" target="_blank" rel="noopener noreferrer" title="WhatsApp">
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.4A10 10 0 1 0 12 2Zm5.6 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5-4.5-.2-.2-1.2-1.6-1.2-3s.7-2.1 1-2.4c.2-.3.5-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1.2-.1.7-.8.9-1.1.2-.3.4-.2.6-.1l2 1c.2.1.4.2.4.3.1.2.1.8-.1 1.5Z"/></svg>
+			<span class="xc-sr-only">WhatsApp</span>
+		</a>
+		<a href="<?php echo esc_url( 'https://twitter.com/intent/tweet?url=' . $url . '&text=' . $title ); ?>" target="_blank" rel="noopener noreferrer" title="X">
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 3h3.2l-7 8 8.3 10h-6.5l-5-6.2-5.8 6.2H1.5l7.5-8.6L1 3h6.7l4.6 5.8L17.5 3Zm-1.1 16h1.8L7.7 4.9H5.8L16.4 19Z"/></svg>
+			<span class="xc-sr-only">X</span>
+		</a>
+		<a href="<?php echo esc_url( 'https://www.linkedin.com/sharing/share-offsite/?url=' . $url ); ?>" target="_blank" rel="noopener noreferrer" title="LinkedIn">
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm7 0h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.4 4.7 5.6V21h-4v-5.6c0-1.3 0-3-1.9-3s-2.2 1.4-2.2 2.9V21h-4V9Z"/></svg>
+			<span class="xc-sr-only">LinkedIn</span>
+		</a>
+		<button type="button" class="xc-copy-link" data-url="<?php echo esc_url( get_permalink() ); ?>" title="<?php esc_attr_e( 'Copier le lien', 'xpress-congo' ); ?>">
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 13.4a1 1 0 0 1 0-1.4l1.4-1.4a1 1 0 0 1 1.4 1.4l-1.4 1.4a1 1 0 0 1-1.4 0Zm5.6-8.4-1.4 1.4a1 1 0 0 0 1.4 1.4l1.4-1.4a1 1 0 0 1 1.4 1.4l-1.4 1.4a1 1 0 0 1-1.4 0 1 1 0 0 0-1.4 1.4 3 3 0 0 0 4.2 0l1.4-1.4a3 3 0 0 0-4.2-4.2Zm-4.2 8.4a1 1 0 0 1-1.4 0 1 1 0 0 1 0-1.4l1.4-1.4a1 1 0 0 0-1.4-1.4l-1.4 1.4a3 3 0 0 0 4.2 4.2l1.4-1.4a1 1 0 0 0-1.4-1.4l-1.4 1.4Z"/></svg>
+			<span class="xc-sr-only"><?php esc_html_e( 'Copier le lien', 'xpress-congo' ); ?></span>
+		</button>
+	</div>
+	<?php
+}
+
+/* -------------------------------------------------------------------------
+ * 6. Contenus courts : extraits
+ * ---------------------------------------------------------------------- */
+function xc_excerpt_length( $length ) {
+	return is_admin() ? $length : 26;
+}
+add_filter( 'excerpt_length', 'xc_excerpt_length' );
+
+function xc_excerpt_more( $more ) {
+	return is_admin() ? $more : '…';
+}
+add_filter( 'excerpt_more', 'xc_excerpt_more' );
+
+/**
+ * Longueur d'extrait personnalisée (en mots) pour les cartes.
+ */
+function xc_the_excerpt( $words = 22 ) {
+	$excerpt = get_the_excerpt();
+	if ( ! $excerpt ) {
+		$excerpt = wp_strip_all_tags( get_the_content() );
+	}
+	$excerpt = wp_trim_words( $excerpt, $words, '…' );
+	if ( $excerpt ) {
+		echo '<p class="xc-card__excerpt">' . esc_html( $excerpt ) . '</p>';
+	}
+}
+
+/* -------------------------------------------------------------------------
+ * 7. SEO / partage social de base (désactivé si Yoast/RankMath actif)
+ * ---------------------------------------------------------------------- */
+function xc_seo_tags() {
+	if ( defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'SEOPRESS_VERSION' ) ) {
+		return;
+	}
+
+	$title = wp_get_document_title();
+	$desc  = get_bloginfo( 'description' );
+	$image = '';
+
+	if ( is_singular() ) {
+		$desc = get_the_excerpt() ? wp_strip_all_tags( get_the_excerpt() ) : $desc;
+		if ( has_post_thumbnail() ) {
+			$image = get_the_post_thumbnail_url( null, 'xc-hero' );
+		}
+	}
+
+	$desc = wp_trim_words( $desc, 30, '…' );
+
+	echo "\n<!-- Xpress Congo SEO -->\n";
+	echo '<meta name="description" content="' . esc_attr( $desc ) . '">' . "\n";
+	echo '<meta property="og:site_name" content="' . esc_attr( get_bloginfo( 'name' ) ) . '">' . "\n";
+	echo '<meta property="og:type" content="' . ( is_singular( 'post' ) ? 'article' : 'website' ) . '">' . "\n";
+	echo '<meta property="og:title" content="' . esc_attr( $title ) . '">' . "\n";
+	echo '<meta property="og:description" content="' . esc_attr( $desc ) . '">' . "\n";
+	echo '<meta property="og:url" content="' . esc_url( home_url( add_query_arg( array() ) ) ) . '">' . "\n";
+	echo '<meta property="og:locale" content="' . esc_attr( get_locale() ) . '">' . "\n";
+	echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
+	if ( $image ) {
+		echo '<meta property="og:image" content="' . esc_url( $image ) . '">' . "\n";
+	}
+	if ( is_singular( 'post' ) ) {
+		echo '<meta property="article:published_time" content="' . esc_attr( get_the_date( 'c' ) ) . '">' . "\n";
+		echo '<meta property="article:modified_time" content="' . esc_attr( get_the_modified_date( 'c' ) ) . '">' . "\n";
+	}
+}
+add_action( 'wp_head', 'xc_seo_tags', 2 );
+
+/**
+ * Données structurées NewsArticle (schema.org).
+ */
+function xc_schema_article() {
+	if ( ! is_singular( 'post' ) ) {
+		return;
+	}
+	$schema = array(
+		'@context'      => 'https://schema.org',
+		'@type'         => 'NewsArticle',
+		'mainEntityOfPage' => array(
+			'@type' => 'WebPage',
+			'@id'   => get_permalink(),
+		),
+		'headline'      => wp_strip_all_tags( get_the_title() ),
+		'datePublished' => get_the_date( 'c' ),
+		'dateModified'  => get_the_modified_date( 'c' ),
+		'author'        => array(
+			'@type' => 'Person',
+			'name'  => get_the_author(),
+		),
+		'publisher'     => array(
+			'@type' => 'NewsMediaOrganization',
+			'name'  => get_bloginfo( 'name' ),
+		),
+		'description'   => wp_strip_all_tags( get_the_excerpt() ),
+		'inLanguage'    => get_bloginfo( 'language' ),
+	);
+	if ( has_post_thumbnail() ) {
+		$schema['image'] = array( get_the_post_thumbnail_url( null, 'xc-hero' ) );
+	}
+	echo '<script type="application/ld+json">' . wp_json_encode( $schema ) . '</script>' . "\n";
+}
+add_action( 'wp_head', 'xc_schema_article', 3 );
+
+/* -------------------------------------------------------------------------
+ * 8. Menu de secours (si aucun menu n'est encore défini)
+ * ---------------------------------------------------------------------- */
+function xc_fallback_menu() {
+	echo '<ul id="primary-menu" class="xc-menu">';
+	printf(
+		'<li%1$s><a href="%2$s">%3$s</a></li>',
+		is_front_page() ? ' class="current-menu-item"' : '',
+		esc_url( home_url( '/' ) ),
+		esc_html__( 'Accueil', 'xpress-congo' )
+	);
+
+	$slugs = array( 'rdc', 'afrique', 'international', 'economie', 'sport', 'culture', 'technologie' );
+	foreach ( $slugs as $slug ) {
+		$cat = get_category_by_slug( $slug );
+		if ( ! $cat ) {
+			continue;
+		}
+		printf(
+			'<li%1$s><a href="%2$s">%3$s</a></li>',
+			( is_category( $cat->term_id ) ? ' class="current-menu-item"' : '' ),
+			esc_url( get_category_link( $cat->term_id ) ),
+			esc_html( $cat->name )
+		);
+	}
+	echo '</ul>';
+}
+
+/* -------------------------------------------------------------------------
+ * 9. Améliorations diverses
+ * ---------------------------------------------------------------------- */
+// Ajouter la classe "is-open" au bandeau publicitaire ? Non — nettoyage du head.
+remove_action( 'wp_head', 'wp_generator' );
+remove_action( 'wp_head', 'wlwmanifest_link' );
+remove_action( 'wp_head', 'rsd_link' );
+
+// Attribut loading=lazy et décodage asynchrone sur les images de contenu.
+add_filter( 'wp_get_attachment_image_attributes', function( $attr ) {
+	$attr['decoding'] = 'async';
+	return $attr;
+} );
+
+// Empêche l'accès direct aux pièces jointes (sécurité relative).
+function xc_redirect_attachment() {
+	if ( is_attachment() ) {
+		wp_safe_redirect( get_permalink( get_post()->post_parent ), 301 );
+		exit;
+	}
+}
+add_action( 'template_redirect', 'xc_redirect_attachment' );
+
+/**
+ * Pagination accessible et sobre.
+ */
+function xc_pagination() {
+	the_posts_pagination( array(
+		'mid_size'  => 1,
+		'prev_text' => '← ' . __( 'Précédent', 'xpress-congo' ),
+		'next_text' => __( 'Suivant', 'xpress-congo' ) . ' →',
+		'class'     => 'xc-pagination',
+	) );
+}
+
+/* -------------------------------------------------------------------------
+ * 10. Icônes sociales + liens
+ * ---------------------------------------------------------------------- */
+function xc_social_icons() {
+	$networks = array(
+		'facebook'  => array( 'xc_facebook', 'Facebook', '<path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.7-3.9 1.1 0 2.2.2 2.2.2v2.4h-1.2c-1.2 0-1.6.8-1.6 1.6V12h2.7l-.4 2.9h-2.3v7A10 10 0 0 0 22 12Z"/>' ),
+		'instagram' => array( 'xc_instagram', 'Instagram', '<path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 2 .3 2.5.5.6.2 1 .5 1.5 1 .5.5.8.9 1 1.5.2.5.4 1.3.5 2.5.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.3 2-.5 2.5-.2.6-.5 1-1 1.5-.5.5-.9.8-1.5 1-.5.2-1.3.4-2.5.5-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-2-.3-2.5-.5-.6-.2-1-.5-1.5-1-.5-.5-.8-.9-1-1.5-.2-.5-.4-1.3-.5-2.5C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.9c.1-1.2.3-2 .5-2.5.2-.6.5-1 1-1.5.5-.5.9-.8 1.5-1 .5-.2 1.3-.4 2.5-.5C8.4 2.2 8.8 2.2 12 2.2Zm0 3.2a6.6 6.6 0 1 0 0 13.2 6.6 6.6 0 0 0 0-13.2Zm0 10.9a4.3 4.3 0 1 1 0-8.6 4.3 4.3 0 0 1 0 8.6Zm6.9-11.1a1.6 1.6 0 1 1-3.1 0 1.6 1.6 0 0 1 3.1 0Z"/>' ),
+		'x'         => array( 'xc_x', 'X', '<path d="M17.5 3h3.2l-7 8 8.3 10h-6.5l-5-6.2-5.8 6.2H1.5l7.5-8.6L1 3h6.7l4.6 5.8L17.5 3Zm-1.1 16h1.8L7.7 4.9H5.8L16.4 19Z"/>' ),
+		'youtube'   => array( 'xc_youtube', 'YouTube', '<path d="M23 12s0-3.3-.4-4.9a2.6 2.6 0 0 0-1.8-1.8C19.2 4.9 12 4.9 12 4.9s-7.2 0-8.8.4A2.6 2.6 0 0 0 1.4 7.1C1 8.7 1 12 1 12s0 3.3.4 4.9a2.6 2.6 0 0 0 1.8 1.8c1.6.4 8.8.4 8.8.4s7.2 0 8.8-.4a2.6 2.6 0 0 0 1.8-1.8C23 15.3 23 12 23 12ZM9.8 15.5v-7l6 3.5-6 3.5Z"/>' ),
+		'tiktok'    => array( 'xc_tiktok', 'TikTok', '<path d="M16.5 2h-3v13.2a2.6 2.6 0 1 1-1.9-2.5V9.5a5.9 5.9 0 1 0 4.9 5.8V8.5a6.6 6.6 0 0 0 3.9 1.3V6.7a3.7 3.7 0 0 1-3.9-3.5V2Z"/>' ),
+		'linkedin'  => array( 'xc_linkedin', 'LinkedIn', '<path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm7 0h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.4 4.7 5.6V21h-4v-5.6c0-1.3 0-3-1.9-3s-2.2 1.4-2.2 2.9V21h-4V9Z"/>' ),
+	);
+
+	$out = '<div class="xc-social">';
+	foreach ( $networks as $key => $data ) {
+		$url = xc_opt( $data[0], '' );
+		if ( ! $url ) {
+			continue;
+		}
+		$out .= sprintf(
+			'<a href="%1$s" target="_blank" rel="noopener noreferrer" aria-label="%2$s"><svg viewBox="0 0 24 24" aria-hidden="true">%3$s</svg></a>',
+			esc_url( $url ),
+			esc_attr( $data[1] ),
+			$data[2]
+		);
+	}
+	$out .= '</div>';
+
+	return $out;
+}
