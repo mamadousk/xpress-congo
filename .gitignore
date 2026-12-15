@@ -3,5 +3,8 @@ preview/index.html
 preview/article.html
 preview/theme/
 
-# Archive installable produite pour le téléversement WordPress
-xpress-congo-*.zip
+# Archives locales produites pour le téléversement WordPress (racine du dépôt)
+/xpress-congo-*.zip
+/preview/*.zip
+# NB : build/ est versionné volontairement — c'est le lien de téléchargement de la Release,
+# les téléversements d'assets GitHub étant indisponibles depuis cet environnement.
