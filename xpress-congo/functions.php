@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'XC_VERSION', '1.0.0' );
+define( 'XC_VERSION', '1.1.0' );
 
 /* -------------------------------------------------------------------------
  * 1. Configuration du thème
@@ -57,16 +57,33 @@ add_action( 'after_setup_theme', 'xc_content_width', 0 );
  * 2. Scripts et styles
  * ---------------------------------------------------------------------- */
 function xc_assets() {
-	$families = 'family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap';
+	$families = 'family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap';
 	wp_enqueue_style( 'xc-fonts', 'https://fonts.googleapis.com/css2?' . $families, array(), null );
-	wp_enqueue_style( 'xc-style', get_stylesheet_uri(), array(), XC_VERSION );
-	wp_enqueue_script( 'xc-main', get_template_directory_uri() . '/assets/js/main.js', array(), XC_VERSION, true );
+	wp_enqueue_style( 'xc-style', get_stylesheet_uri(), array(), xc_asset_ver( '/style.css' ) );
+	wp_enqueue_script( 'xc-main', get_template_directory_uri() . '/assets/js/main.js', array(), xc_asset_ver( '/assets/js/main.js' ), true );
 
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
 		wp_enqueue_script( 'comment-reply' );
 	}
 }
 add_action( 'wp_enqueue_scripts', 'xc_assets' );
+
+/**
+ * Version de cache basée sur la date de modification du fichier.
+ *
+ * Permet aux lecteurs d'obtenir immédiatement une feuille de style ou un
+ * script mis à jour, sans vidage manuel du cache.
+ *
+ * @param string $relative Chemin du fichier, relatif à la racine du thème.
+ * @return string
+ */
+function xc_asset_ver( $relative ) {
+	$path = get_template_directory() . $relative;
+	if ( file_exists( $path ) ) {
+		return (string) filemtime( $path );
+	}
+	return XC_VERSION;
+}
 
 function xc_resource_hints( $urls, $relation_type ) {
 	if ( 'preconnect' === $relation_type ) {
@@ -102,8 +119,19 @@ function xc_customize_register( $wp_customize ) {
 		'priority' => 30,
 	) );
 
+	$wp_customize->add_section( 'xc_ticker_section', array(
+		'title'       => __( 'Xpress Congo — bandeau « Dernières minutes »', 'xpress-congo' ),
+		'description' => __( 'Le bandeau défile en boucle continue. Réglez le contenu et l\'allure du défilement.', 'xpress-congo' ),
+		'priority'    => 31,
+	) );
+
 	$fields = array(
-		'xc_ticker_label'    => array( 'label' => __( 'Libellé du bandeau défilant', 'xpress-congo' ), 'default' => 'Dernières minutes' ),
+		'xc_ticker_show'     => array( 'label' => __( 'Afficher le bandeau défilant', 'xpress-congo' ), 'default' => 1, 'type' => 'checkbox', 'section' => 'xc_ticker_section' ),
+		'xc_ticker_all'      => array( 'label' => __( 'Afficher aussi sur les pages d\'article', 'xpress-congo' ), 'default' => 0, 'type' => 'checkbox', 'section' => 'xc_ticker_section' ),
+		'xc_ticker_label'    => array( 'label' => __( 'Libellé du bandeau défilant', 'xpress-congo' ), 'default' => 'Dernières minutes', 'section' => 'xc_ticker_section' ),
+		'xc_ticker_count'    => array( 'label' => __( 'Nombre de titres dans le bandeau (2 à 20)', 'xpress-congo' ), 'default' => 8, 'type' => 'number', 'input_attrs' => array( 'min' => 2, 'max' => 20, 'step' => 1 ), 'section' => 'xc_ticker_section' ),
+		'xc_ticker_speed'    => array( 'label' => __( 'Vitesse de défilement — pixels par seconde (20 à 140)', 'xpress-congo' ), 'default' => 62, 'type' => 'number', 'input_attrs' => array( 'min' => 20, 'max' => 140, 'step' => 2 ), 'section' => 'xc_ticker_section' ),
+		'xc_ticker_cat'      => array( 'label' => __( 'Rubrique à mettre en avant (toutes par défaut)', 'xpress-congo' ), 'default' => '', 'type' => 'category', 'section' => 'xc_ticker_section' ),
 		'xc_newsletter_title'=> array( 'label' => __( 'Titre du bloc newsletter', 'xpress-congo' ), 'default' => 'L\'essentiel de l\'actualité, chaque matin' ),
 		'xc_newsletter_text' => array( 'label' => __( 'Texte du bloc newsletter', 'xpress-congo' ), 'default' => 'Recevez la sélection de la rédaction : ce qui est confirmé, ce qui est en cours de vérification, et ce qu\'il faut retenir.' ),
 		'xc_newsletter_url'  => array( 'label' => __( 'Lien d\'inscription newsletter', 'xpress-congo' ), 'default' => '#newsletter' ),
@@ -118,19 +146,72 @@ function xc_customize_register( $wp_customize ) {
 	);
 
 	foreach ( $fields as $key => $conf ) {
+		$type    = isset( $conf['type'] ) ? $conf['type'] : 'text';
+		$default = $conf['default'];
+
 		$wp_customize->add_setting( $key, array(
-			'default'           => $conf['default'],
-			'sanitize_callback' => 'wp_kses_post',
+			'default'           => $default,
+			'sanitize_callback' => xc_sanitize_callback( $type ),
 			'transport'         => 'refresh',
+			'type'              => 'theme_mod',
 		) );
-		$wp_customize->add_control( $key, array(
+
+		$control = array(
 			'label'   => $conf['label'],
-			'section' => 'xc_options',
+			'section' => isset( $conf['section'] ) ? $conf['section'] : 'xc_options',
 			'type'    => 'text',
-		) );
+		);
+		if ( 'checkbox' === $type ) {
+			$control['type'] = 'checkbox';
+		} elseif ( 'number' === $type ) {
+			$control['type']       = 'number';
+			$control['input_attrs'] = isset( $conf['input_attrs'] ) ? $conf['input_attrs'] : array( 'min' => 1, 'step' => 1 );
+		} elseif ( 'category' === $type ) {
+			$control['type']    = 'select';
+			$control['choices'] = xc_category_choices();
+		}
+		$wp_customize->add_control( $key, $control );
 	}
 }
 add_action( 'customize_register', 'xc_customize_register' );
+
+/**
+ * Fonction d'assainissement selon le type de champ.
+ *
+ * @param string $type Type de champ du Customizer.
+ * @return callable
+ */
+function xc_sanitize_callback( $type ) {
+	if ( 'checkbox' === $type ) {
+		return 'xc_sanitize_checkbox';
+	}
+	if ( 'number' === $type ) {
+		return 'absint';
+	}
+	if ( 'category' === $type ) {
+		return 'sanitize_key';
+	}
+	return 'wp_kses_post';
+}
+
+/**
+ * Case à cocher : renvoie 1 ou 0.
+ */
+function xc_sanitize_checkbox( $value ) {
+	return ( isset( $value ) && ( true === $value || 1 === $value || '1' === $value ) ) ? 1 : 0;
+}
+
+/**
+ * Liste des rubriques pour le Customizer.
+ */
+function xc_category_choices() {
+	$choices = array( '' => __( 'Toutes les rubriques', 'xpress-congo' ) );
+	$cats    = get_categories( array( 'hide_empty' => false, 'orderby' => 'name' ) );
+	foreach ( $cats as $cat ) {
+		$choices[ $cat->slug ] = $cat->name;
+	}
+	return $choices;
+}
 
 /* -------------------------------------------------------------------------
  * 5. Fonctions utilitaires
@@ -178,8 +259,9 @@ function xc_category_link( $post_id = null, $class = 'xc-kicker' ) {
 	}
 	$cat = $cats[0];
 	return sprintf(
-		'<a class="%1$s" href="%2$s">%3$s</a>',
+		'<a class="%1$s xc-cat--%2$s" href="%3$s"><span class="xc-kicker__mark" aria-hidden="true"></span>%4$s</a>',
 		esc_attr( $class ),
+		esc_attr( $cat->slug ),
 		esc_url( get_category_link( $cat->term_id ) ),
 		esc_html( $cat->name )
 	);
@@ -233,7 +315,15 @@ function xc_thumbnail( $size = 'xc-card', $ratio = '16x9', $link = true ) {
 		return;
 	}
 
-	echo '<div class="xc-thumb xc-thumb--' . esc_attr( $ratio ) . ' xc-thumb--placeholder" aria-hidden="true"><span>Xpress Congo</span></div>';
+	// Repli graphique : le nom de la rubrique plutôt qu'un texte générique.
+	$label = __( 'Xpress Congo', 'xpress-congo' );
+	$cats    = get_the_category();
+	if ( ! empty( $cats ) ) {
+		$label = $cats[0]->name;
+	}
+	echo '<div class="xc-thumb xc-thumb--' . esc_attr( $ratio ) . ' xc-thumb--placeholder" aria-hidden="true">'
+		. '<span class="xc-thumb__mono" aria-hidden="true">X</span>'
+		. '<span>' . esc_html( $label ) . '</span></div>';
 }
 
 /**
@@ -475,4 +565,172 @@ function xc_social_icons() {
 	$out .= '</div>';
 
 	return $out;
+}
+
+/* -------------------------------------------------------------------------
+ * 11. Bandeau « Dernières minutes » — défilement infini
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Temps relatif en français, propre à un fil d'actualité.
+ *
+ * @param int|null $post_id Article.
+ * @return string
+ */
+function xc_time_ago( $post_id = null ) {
+	$post_id = $post_id ? $post_id : get_the_ID();
+	$ts      = (int) get_post_time( 'U', true, $post_id );
+	if ( ! $ts ) {
+		return '';
+	}
+	$diff = time() - $ts;
+
+	if ( $diff < 60 ) {
+		return __( 'à l\'instant', 'xpress-congo' );
+	}
+	if ( $diff < 3600 ) {
+		/* translators: %d: minutes écoulées */
+		return sprintf( __( 'il y a %d min', 'xpress-congo' ), (int) round( $diff / 60 ) );
+	}
+	if ( $diff < 86400 ) {
+		/* translators: %d: heures écoulées */
+		return sprintf( __( 'il y a %d h', 'xpress-congo' ), (int) round( $diff / 3600 ) );
+	}
+	if ( $diff < 172800 ) {
+		return __( 'hier', 'xpress-congo' );
+	}
+	return get_the_date( '', $post_id );
+}
+
+/**
+ * L'article est-il assez récent pour être signalé « flash » ?
+ *
+ * @param int $post_id Article.
+ * @return bool
+ */
+function xc_is_flash( $post_id ) {
+	$age = (int) get_post_time( 'U', true, $post_id );
+	return $age && ( time() - $age ) < (int) apply_filters( 'xc_flash_age', 5400, $post_id );
+}
+
+/**
+ * Rendu d'un titre du bandeau.
+ *
+ * @param int  $post_id Article.
+ * @param bool $clone   Exemplaire dupliqué pour la boucle : hors navigation clavier.
+ */
+function xc_ticker_item( $post_id, $clone = false ) {
+	$cats    = get_the_category( $post_id );
+	$cat     = $cats ? $cats[0] : null;
+	$title   = wp_strip_all_tags( get_the_title( $post_id ) );
+	$trimmed = wp_trim_words( $title, 14, '…' );
+	$tab     = $clone ? ' tabindex="-1"' : '';
+	?>
+	<li class="xc-ticker__item<?php echo xc_is_flash( $post_id ) ? ' is-flash' : ''; ?>">
+		<span class="xc-ticker__bullet" aria-hidden="true"></span>
+		<a class="xc-ticker__link" href="<?php echo esc_url( get_permalink( $post_id ) ); ?>"<?php echo $tab; // phpcs:ignore WordPress.Security.EscapeOutput ?>>
+			<time class="xc-ticker__time" datetime="<?php echo esc_attr( get_the_date( 'c', $post_id ) ); ?>" data-xc-ts="<?php echo esc_attr( (int) get_post_time( 'U', true, $post_id ) ); ?>">
+				<?php echo esc_html( xc_time_ago( $post_id ) ); ?>
+			</time>
+			<?php if ( $cat ) : ?>
+				<span class="xc-ticker__cat xc-cat--<?php echo esc_attr( $cat->slug ); ?>"><?php echo esc_html( $cat->name ); ?></span>
+			<?php endif; ?>
+			<span class="xc-ticker__title"><?php echo esc_html( $trimmed ); ?></span>
+		</a>
+	</li>
+	<?php
+}
+
+/**
+ * Bandeau « dernières minutes » : boucle infinie, pause au survol, contrôle clavier.
+ *
+ * Le second groupe est rendu côté serveur (et non cloné en JS) afin que le
+ * défilement fonctionne même si le script est bloqué.
+ *
+ * @param array $args count, speed, label, cat.
+ */
+function xc_ticker( $args = array() ) {
+	$defaults = array(
+		'label' => xc_opt( 'xc_ticker_label', __( 'Dernières minutes', 'xpress-congo' ) ),
+		'count' => (int) xc_opt( 'xc_ticker_count', 8 ),
+		'speed' => (int) xc_opt( 'xc_ticker_speed', 62 ),
+		'cat'   => xc_opt( 'xc_ticker_cat', '' ),
+	);
+	$r = wp_parse_args( $args, $defaults );
+
+	// Interrupteur général.
+	if ( ! (int) get_theme_mod( 'xc_ticker_show', 1 ) ) {
+		return;
+	}
+
+	// Par défaut : pas de bandeau sur les articles et pages individuelles.
+	if ( ! (int) get_theme_mod( 'xc_ticker_all', 0 ) && ( is_singular() || is_404() ) ) {
+		return;
+	}
+
+	$r['count'] = max( 2, min( 20, (int) $r['count'] ) );
+	$r['speed'] = max( 20, min( 140, (int) $r['speed'] ) );
+	$r['label'] = $r['label'] ? $r['label'] : __( 'Dernières minutes', 'xpress-congo' );
+
+	$query = array(
+		'posts_per_page'      => $r['count'],
+		'ignore_sticky_posts' => true,
+		'no_found_rows'       => true,
+		'post_status'         => 'publish',
+		'orderby'             => 'date',
+		'order'               => 'DESC',
+	);
+	if ( ! empty( $r['cat'] ) ) {
+		$query['category_name'] = $r['cat'];
+	}
+
+	$items = get_posts( $query );
+	if ( empty( $items ) ) {
+		return;
+	}
+
+	$ids   = wp_list_pluck( $items, 'ID' );
+	$flash = 0;
+	foreach ( $ids as $id ) {
+		if ( xc_is_flash( $id ) ) {
+			$flash++;
+		}
+	}
+	?>
+	<section class="xc-ticker<?php echo count( $ids ) < 2 ? ' is-static' : ''; ?><?php echo $flash ? ' has-flash' : ''; ?>"
+		aria-label="<?php echo esc_attr( $r['label'] ); ?>"
+		data-xc-ticker
+		data-xc-speed="<?php echo esc_attr( $r['speed'] ); ?>">
+		<div class="xc-ticker__bar">
+			<h2 class="xc-ticker__label">
+				<span class="xc-ticker__live" aria-hidden="true"><span class="xc-dot"></span></span>
+				<span class="xc-ticker__label-text"><?php echo esc_html( $r['label'] ); ?></span>
+			</h2>
+
+			<div class="xc-ticker__viewport" data-xc-viewport>
+				<ul class="xc-ticker__track" data-xc-track role="list">
+					<?php for ( $g = 0 ; $g < 2 ; $g++ ) : ?>
+						<li class="xc-ticker__group-wrap" data-xc-group<?php echo $g ? ' aria-hidden="true"' : ''; ?>>
+							<ul class="xc-ticker__group" role="list">
+								<?php foreach ( $ids as $id ) : ?>
+									<?php xc_ticker_item( $id, (bool) $g ); ?>
+								<?php endforeach; ?>
+							</ul>
+						</li>
+					<?php endfor; ?>
+				</ul>
+			</div>
+
+			<div class="xc-ticker__controls">
+				<button type="button" class="xc-ticker__btn" data-xc-toggle
+					aria-pressed="false"
+					title="<?php esc_attr_e( 'Mettre le défilement en pause', 'xpress-congo' ); ?>">
+					<svg class="xc-icon xc-icon--pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM13 5h3v14h-3z"/></svg>
+					<svg class="xc-icon xc-icon--play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+					<span class="xc-ticker__btn-text"><?php esc_html_e( 'Pause', 'xpress-congo' ); ?></span>
+				</button>
+			</div>
+		</div>
+	</section>
+	<?php
 }

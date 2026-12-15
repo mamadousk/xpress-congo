@@ -10,11 +10,11 @@ get_header();
 
 <main id="xc-content" class="xc-main">
 	<div class="xc-container">
-		<div class="xc-empty" style="max-width:720px;margin-inline:auto;">
+		<div class="xc-empty xc-empty--wide">
 			<span class="xc-kicker"><?php esc_html_e( 'Erreur 404', 'xpress-congo' ); ?></span>
-			<h1 style="font-size:clamp(2rem,6vw,3.4rem);margin:10px 0;"><?php esc_html_e( 'Cette page n\'existe pas', 'xpress-congo' ); ?></h1>
+			<h1 class="xc-404-title"><?php esc_html_e( 'Cette page n\'existe pas', 'xpress-congo' ); ?></h1>
 			<p><?php esc_html_e( 'Le lien est peut-être erroné, ou l\'article a été déplacé. Voici comment retrouver votre chemin.', 'xpress-congo' ); ?></p>
-			<div style="max-width:520px;margin:22px auto;"><?php get_search_form(); ?></div>
+			<div class="xc-empty__search"><?php get_search_form(); ?></div>
 			<a class="xc-btn" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Retour à l\'accueil', 'xpress-congo' ); ?></a>
 		</div>
 

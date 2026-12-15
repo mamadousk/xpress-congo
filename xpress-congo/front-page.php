@@ -52,10 +52,10 @@ function xc_home_section( $slug, $label, $count = 3, $layout = 'grid' ) {
 		return;
 	}
 	?>
-	<section class="xc-section">
+	<section class="xc-section xc-cat--<?php echo esc_attr( $slug ); ?>">
 		<div class="xc-section__head">
 			<h2 class="xc-section__title"><?php echo esc_html( $label ); ?></h2>
-			<a class="xc-section__more" href="<?php echo esc_url( get_category_link( $cat->term_id ) ); ?>"><?php esc_html_e( 'Tout voir', 'xpress-congo' ); ?> →</a>
+			<a class="xc-section__more" href="<?php echo esc_url( get_category_link( $cat->term_id ) ); ?>"><?php esc_html_e( 'Tout voir', 'xpress-congo' ); ?> <span aria-hidden="true">→</span></a>
 		</div>
 
 		<?php if ( 'split' === $layout ) : ?>
@@ -223,7 +223,7 @@ function xc_home_section( $slug, $label, $count = 3, $layout = 'grid' ) {
 			<div class="xc-newsletter__grid">
 				<div>
 					<span class="xc-badge"><?php esc_html_e( 'Newsletter', 'xpress-congo' ); ?></span>
-					<h2 style="margin-top:12px;"><?php echo esc_html( xc_opt( 'xc_newsletter_title', __( 'L\'essentiel de l\'actualité, chaque matin', 'xpress-congo' ) ) ); ?></h2>
+					<h2><?php echo esc_html( xc_opt( 'xc_newsletter_title', __( 'L\'essentiel de l\'actualité, chaque matin', 'xpress-congo' ) ) ); ?></h2>
 					<p><?php echo esc_html( xc_opt( 'xc_newsletter_text', __( 'Recevez la sélection de la rédaction : ce qui est confirmé, ce qui est en cours de vérification, et ce qu\'il faut retenir.', 'xpress-congo' ) ) ); ?></p>
 				</div>
 				<div>

@@ -15,7 +15,7 @@ get_header();
 			the_post();
 			?>
 			<article <?php post_class(); ?>>
-				<header class="xc-page-head" style="max-width:760px;margin-inline:auto;">
+				<header class="xc-page-head xc-page-head--narrow">
 					<h1><?php the_title(); ?></h1>
 					<?php if ( has_excerpt() ) : ?>
 						<p class="xc-page-head__desc"><?php echo esc_html( get_the_excerpt() ); ?></p>
@@ -23,7 +23,7 @@ get_header();
 				</header>
 
 				<?php if ( has_post_thumbnail() ) : ?>
-					<figure class="xc-article-figure" style="max-width:760px;">
+					<figure class="xc-article-figure xc-article-figure--narrow">
 						<?php echo get_the_post_thumbnail( null, 'xc-hero', array( 'class' => 'xc-thumb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 					</figure>
 				<?php endif; ?>

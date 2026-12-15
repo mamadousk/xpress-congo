@@ -5,12 +5,13 @@
  * @package Xpress_Congo
  */
 ?><!DOCTYPE html>
-<html <?php language_attributes(); ?>>
+<html <?php language_attributes(); ?> class="no-js">
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="theme-color" content="#0b1f3a">
 	<link rel="profile" href="https://gmpg.org/xfn/11">
+	<script>document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
 	<?php wp_head(); ?>
 </head>
 
@@ -24,7 +25,9 @@
 		<div class="xc-container">
 			<div class="xc-topbar__left">
 				<span class="xc-topbar__date"><?php echo esc_html( ucfirst( date_i18n( 'l j F Y' ) ) ); ?></span>
+				<span class="xc-topbar__sep" aria-hidden="true"></span>
 				<span class="xc-topbar__live"><span class="xc-dot"></span><?php esc_html_e( 'Kinshasa · RDC', 'xpress-congo' ); ?></span>
+				<span class="xc-topbar__clock" data-xc-clock aria-hidden="true"></span>
 			</div>
 			<div class="xc-topbar__right">
 				<?php
@@ -51,14 +54,24 @@
 						<?php the_custom_logo(); ?>
 					<?php else : ?>
 						<a class="xc-brand__text" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home">
-							<span class="xc-brand__name">Xpress <span>Congo</span></span>
-							<span class="xc-brand__tagline"><?php esc_html_e( 'L\'information avec clarté', 'xpress-congo' ); ?></span>
+							<span class="xc-brand__mark" aria-hidden="true">
+								<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+									<circle cx="24" cy="24" r="21.5" fill="none" stroke="#0b1f3a" stroke-width="3"/>
+									<path d="M14 15 L24 24 L34 15" fill="none" stroke="#0b1f3a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+									<path d="M14 33 L24 24 L34 33" fill="none" stroke="#f26522" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+								</svg>
+							</span>
+							<span class="xc-brand__words">
+								<span class="xc-brand__name">Xpress <span>Congo</span></span>
+								<span class="xc-brand__tagline"><?php esc_html_e( 'L\'information avec clarté', 'xpress-congo' ); ?></span>
+							</span>
 						</a>
 					<?php endif; ?>
 				</div>
 
 				<div class="xc-header__actions">
 					<a class="xc-btn-subscribe" href="<?php echo esc_url( xc_opt( 'xc_newsletter_url', '#newsletter' ) ); ?>">
+						<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg>
 						<?php esc_html_e( 'Newsletter', 'xpress-congo' ); ?>
 					</a>
 					<button type="button" class="xc-search-toggle" aria-expanded="false" aria-controls="xc-search-panel">
@@ -66,7 +79,7 @@
 						<span><?php esc_html_e( 'Rechercher', 'xpress-congo' ); ?></span>
 					</button>
 					<button type="button" class="xc-menu-toggle" aria-expanded="false" aria-controls="xc-primary-nav">
-						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+						<span class="xc-burger" aria-hidden="true"><span></span><span></span><span></span></span>
 						<span><?php esc_html_e( 'Menu', 'xpress-congo' ); ?></span>
 					</button>
 				</div>
@@ -89,47 +102,17 @@
 						'fallback_cb'    => 'xc_fallback_menu',
 					) );
 					?>
+					<a class="xc-nav__live" href="<?php echo esc_url( home_url( '/' ) ); ?>#newsletter">
+						<span class="xc-dot"></span><?php esc_html_e( 'S\'abonner', 'xpress-congo' ); ?>
+					</a>
 				</div>
 			</div>
 		</nav>
 	</header>
 
 	<?php
-	// Bandeau "dernières minutes" : 4 derniers articles, masqué sur les articles eux-mêmes.
-	if ( is_front_page() || is_home() || is_archive() || is_search() ) :
-		$xc_ticker = new WP_Query( array(
-			'posts_per_page'      => 4,
-			'ignore_sticky_posts' => true,
-			'no_found_rows'       => true,
-			'post_status'         => 'publish',
-		) );
-		if ( $xc_ticker->have_posts() ) :
-			?>
-			<div class="xc-ticker">
-				<div class="xc-container">
-					<span class="xc-ticker__label">
-						<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg>
-						<?php echo esc_html( xc_opt( 'xc_ticker_label', __( 'Dernières minutes', 'xpress-congo' ) ) ); ?>
-					</span>
-					<ul class="xc-ticker__list">
-						<?php
-						while ( $xc_ticker->have_posts() ) :
-							$xc_ticker->the_post();
-							?>
-							<li>
-								<a href="<?php the_permalink(); ?>"><?php echo esc_html( wp_trim_words( get_the_title(), 12, '…' ) ); ?></a>
-								<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_time( 'H\hi' ) ); ?></time>
-							</li>
-							<?php
-						endwhile;
-						wp_reset_postdata();
-						?>
-					</ul>
-				</div>
-			</div>
-			<?php
-		endif;
-	endif;
+	// Bandeau « dernières minutes » : défilement infini (voir xc_ticker()).
+	xc_ticker();
 	?>
 
 	<div class="xc-progress" aria-hidden="true"><span class="xc-progress__bar"></span></div>
