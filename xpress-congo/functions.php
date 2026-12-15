@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'XC_VERSION', '1.1.1' );
+define( 'XC_VERSION', '1.1.2' );
 
 /* -------------------------------------------------------------------------
  * 1. Configuration du thème
@@ -119,19 +119,41 @@ function xc_customize_register( $wp_customize ) {
 		'priority' => 30,
 	) );
 
+	$wp_customize->add_section( 'xc_menu_section', array(
+		'title'       => __( 'Xpress Congo — menu et rubriques', 'xpress-congo' ),
+		'description' => __( 'Le thème lit les rubriques réellement présentes sur le site : aucune n\'est imposée par le code.', 'xpress-congo' ),
+		'priority'    => 31,
+	) );
+
 	$wp_customize->add_section( 'xc_ticker_section', array(
 		'title'       => __( 'Xpress Congo — bandeau « Dernières minutes »', 'xpress-congo' ),
 		'description' => __( 'Le bandeau défile en boucle continue. Réglez le contenu et l\'allure du défilement.', 'xpress-congo' ),
-		'priority'    => 31,
+		'priority'    => 32,
 	) );
 
 	$wp_customize->add_section( 'xc_ads_section', array(
 		'title'       => __( 'Xpress Congo — publicité Google AdSense', 'xpress-congo' ),
 		'description' => __( 'Créez chaque bloc dans AdSense (Type = Annonce), puis collez son identifiant ci-dessous : un emplacement rempli est un emplacement affiché. Pensez aussi à déclarer votre ads.txt dans Réglages → Lecture.', 'xpress-congo' ),
-		'priority'    => 32,
+		'priority'    => 33,
 	) );
 
 	$fields = array(
+		/* --- Menu et rubriques --- */
+		'xc_menu_autofill'        => array(
+			'label'       => __( 'Ajouter les rubriques oubliées du menu', 'xpress-congo' ),
+			'default'     => 1,
+			'type'        => 'checkbox',
+			'section'     => 'xc_menu_section',
+			'description' => __( 'Case conseillée : les rubriques du site qui ne sont pas dans le menu affecté sont ajoutées à la suite, avec leurs sous-rubriques. Décochez pour garder exactement votre menu.', 'xpress-congo' ),
+		),
+		'xc_menu_keep_parents'    => array(
+			'label'       => __( 'Le menu automatique affiche aussi les sous-rubriques', 'xpress-congo' ),
+			'default'     => 1,
+			'type'        => 'checkbox',
+			'section'     => 'xc_menu_section',
+			'description' => __( 'Utilisé quand aucun menu n\'est affecté (menu de secours). Les sous-rubriques apparaissent en déroulant.', 'xpress-congo' ),
+		),
+
 		/* --- Publicité : Google AdSense --- */
 		'xc_ads_enabled'          => array( 'label' => __( 'Activer Google AdSense', 'xpress-congo' ), 'default' => 0, 'type' => 'checkbox', 'section' => 'xc_ads_section' ),
 		'xc_ad_client'            => array( 'label' => __( 'Identifiant éditeur', 'xpress-congo' ), 'default' => '', 'section' => 'xc_ads_section', 'description' => __( 'Format ca-pub-XXXXXXXXXXXXXXXX (seul le numéro est accepté aussi).', 'xpress-congo' ) ),
@@ -631,23 +653,29 @@ function xc_fallback_menu() {
 		$cats = xc_site_categories( false ); // site tout neuf : on montre déjà la structure
 	}
 
+	$with_kids = get_theme_mod( 'xc_menu_keep_parents', 1 );
+
 	foreach ( $cats as $entry ) {
-		$kids   = array();
-		$children = get_categories(
-			array(
-				'child_of'   => $entry['id'],
-				'parent'     => $entry['id'],
-				'hide_empty' => true,
-				'orderby'    => 'name',
-			)
-		);
-		foreach ( $children as $child ) {
-			$kids[] = array(
-				'title' => $child->name,
-				'url'   => get_category_link( $child->term_id ),
-				'current' => is_category( $child->term_id ),
+		$kids = array();
+
+		if ( $with_kids ) {
+			$children = get_categories(
+				array(
+					'parent'     => $entry['id'],
+					'hide_empty' => true,
+					'orderby'    => 'name',
+					'order'      => 'ASC',
+				)
 			);
+			foreach ( $children as $child ) {
+				$kids[] = array(
+					'title'   => $child->name,
+					'url'     => get_category_link( $child->term_id ),
+					'current' => is_category( $child->term_id ),
+				);
+			}
 		}
+
 		$items[] = array(
 			'title'   => $entry['label'],
 			'url'     => get_category_link( $entry['id'] ),
@@ -679,30 +707,352 @@ function xc_fallback_menu() {
 }
 
 /**
- * Menu principal : menu affecté s'il contient des éléments, sinon menu de secours.
+ * Rubriques absentes d'un menu donné.
  *
- * WordPress appelle `fallback_cb` uniquement quand AUCUN menu n'est affecté à
- * l'emplacement. Un menu affecté mais vide imprimait donc une barre de
- * navigation sans lien — le symptôme « le site n'a plus de menu ».
+ * Sert au complément automatique : un menu affecté à l'emplacement mais oublié
+ * à moitié rempli (deux pages, aucune rubrique) ne laisse plus la barre vide.
+ *
+ * @param int $menu_id Identifiant du menu.
+ * @return array[] { label, id, slug }
+ */
+function xc_menu_missing_categories( $menu_id ) {
+	$present = array();
+	foreach ( (array) wp_get_nav_menu_items( $menu_id ) as $item ) {
+		if ( isset( $item->object, $item->object_id ) && 'category' === $item->object ) {
+			$present[] = (int) $item->object_id;
+		}
+	}
+
+	$missing = array();
+	foreach ( xc_site_categories( false ) as $cat ) {
+		if ( ! in_array( (int) $cat['id'], $present, true ) ) {
+			$missing[] = $cat;
+		}
+	}
+
+	return apply_filters( 'xc_menu_missing_categories', $missing, (int) $menu_id, $present );
+}
+
+/**
+ * Items de menu synthétiques pour les rubriques absentes du menu.
+ *
+ * Les objets respectent le contrat de wp_get_nav_menu_items() (ID,
+ * menu_item_parent, type, object, object_id, title, url, classes...). Les
+ * identifiants sont negatifs pour ne jamais entrer en collision avec un vrai
+ * item de menu.
+ *
+ * @param int $menu_id Identifiant du menu.
+ * @return object[]
+ */
+function xc_menu_category_items( $menu_id ) {
+	$with_kids = get_theme_mod( 'xc_menu_keep_parents', 1 );
+	$items     = array();
+
+	foreach ( xc_menu_missing_categories( $menu_id ) as $cat ) {
+		$term_id = (int) $cat['id'];
+		$link    = get_category_link( $term_id );
+		if ( ! $link || is_wp_error( $link ) ) {
+			continue;
+		}
+
+		$items[] = (object) array(
+			'ID'               => -$term_id,
+			'menu_item_parent' => 0,
+			'type'             => 'taxonomy',
+			'object'           => 'category',
+			'object_id'        => $term_id,
+			'title'            => $cat['label'],
+			'url'              => $link,
+			'target'           => '',
+			'attr_title'       => '',
+			'description'      => '',
+			'xfn'              => '',
+			'classes'          => array( 'xc-menu-auto' ),
+		);
+
+		if ( ! $with_kids ) {
+			continue;
+		}
+
+		$children = get_categories(
+			array(
+				'parent'     => $term_id,
+				'hide_empty' => true,
+				'orderby'    => 'name',
+				'order'      => 'ASC',
+			)
+		);
+
+		foreach ( $children as $child ) {
+			$child_link = get_category_link( $child->term_id );
+			if ( ! $child_link || is_wp_error( $child_link ) ) {
+				continue;
+			}
+			$items[] = (object) array(
+				'ID'               => -(int) $child->term_id,
+				'menu_item_parent' => -$term_id,
+				'type'             => 'taxonomy',
+				'object'           => 'category',
+				'object_id'        => (int) $child->term_id,
+				'title'            => $child->name,
+				'url'              => $child_link,
+				'target'           => '',
+				'attr_title'       => '',
+				'description'      => '',
+				'xfn'              => '',
+				'classes'          => array( 'xc-menu-auto' ),
+			);
+		}
+	}
+
+	return $items;
+}
+
+/**
+ * Le thème rend-il lui-même le menu ? false = laisser wp_nav_menu() décider.
+ *
+ * Le rendu maison est necessaire pour le complement automatique : le coeur
+ * n'appelle jamais Walker::end() (seul start_lvl()/end_lvl() le sont), et
+ * ajouter un item via le filtre wp_nav_menu_objects ne lui donne pas les
+ * classes d'etat courant.
+ *
+ * @return bool
+ */
+function xc_use_theme_menu_renderer() {
+	return apply_filters( 'xc_use_theme_menu_renderer', true );
+}
+
+/**
+ * Rend le menu affecte, complete par les rubriques du site qui y manquent.
+ *
+ * Les entrees choisies par la rédaction restent dans l'ordre decide ; les
+ * rubriques sont ajoutees a la suite, avec leurs sous-rubriques en deroulant.
+ *
+ * @param int $menu_id Identifiant du menu.
+ * @return bool true si un menu a ete imprime.
+ */
+function xc_render_primary_menu( $menu_id ) {
+	$items = (array) wp_get_nav_menu_items( $menu_id );
+	if ( ! $items ) {
+		return false;
+	}
+
+	if ( get_theme_mod( 'xc_menu_autofill', 1 ) ) {
+		$items = array_merge( $items, xc_menu_category_items( $menu_id ) );
+	}
+
+	$known = array();
+	foreach ( $items as $item ) {
+		if ( isset( $item->ID ) ) {
+			$known[ (int) $item->ID ] = true;
+		}
+	}
+
+	$tree = array();
+	foreach ( $items as $item ) {
+		if ( ! isset( $item->ID ) ) {
+			continue;
+		}
+		$id     = (int) $item->ID;
+		$parent = isset( $item->menu_item_parent ) ? (int) $item->menu_item_parent : 0;
+		// Parent inexistant ou auto-referencement : on remonte a la racine.
+		if ( $parent && ( ! isset( $known[ $parent ] ) || $parent === $id ) ) {
+			$parent = 0;
+		}
+		$tree[ $parent ][] = $item;
+	}
+
+	echo '<ul id="primary-menu" class="xc-menu">';
+	xc_render_nav_level( $tree, 0, 0 );
+	echo '</ul>';
+
+	return true;
+}
+
+/**
+ * Fil d'un niveau de menu (recursif, 5 niveaux maximum).
+ *
+ * @param array $tree   Items regroupes par parent.
+ * @param int   $parent Identifiant du parent (0 = racine).
+ * @param int   $depth  Niveau courant.
+ */
+function xc_render_nav_level( $tree, $parent, $depth ) {
+	if ( empty( $tree[ $parent ] ) || $depth > 4 ) {
+		return;
+	}
+
+	foreach ( $tree[ $parent ] as $item ) {
+		$id      = isset( $item->ID ) ? (int) $item->ID : 0;
+		$has_kid = ! empty( $tree[ $id ] );
+		$title   = isset( $item->title ) ? (string) $item->title : '';
+		$url     = empty( $item->url ) ? home_url( '/' ) : (string) $item->url;
+
+		$classes = array( 'menu-item' );
+		if ( ! empty( $item->classes ) && is_array( $item->classes ) ) {
+			foreach ( $item->classes as $class ) {
+				if ( is_string( $class ) && '' !== trim( $class ) ) {
+					$classes[] = sanitize_html_class( $class );
+				}
+			}
+		}
+		if ( $has_kid ) {
+			$classes[] = 'menu-item-has-children';
+		}
+		if ( xc_nav_item_current( $item ) ) {
+			$classes[] = 'current-menu-item';
+			$classes[] = 'current-menu-' . ( isset( $item->object ) ? sanitize_html_class( $item->object ) : 'item' );
+		}
+
+		$attrs = '';
+		if ( ! empty( $item->target ) ) {
+			$attrs .= ' target="' . esc_attr( $item->target ) . '" rel="noopener noreferrer"';
+		}
+		if ( ! empty( $item->attr_title ) ) {
+			$attrs .= ' title="' . esc_attr( $item->attr_title ) . '"';
+		}
+		if ( ! empty( $item->xfn ) ) {
+			$attrs .= ' rel="' . esc_attr( $item->xfn ) . '"';
+		}
+
+		printf(
+			'<li class="%1$s"><a href="%2$s"%3$s>%4$s</a>',
+			esc_attr( implode( ' ', array_unique( $classes ) ) ),
+			esc_url( $url ),
+			$attrs,
+			esc_html( $title )
+		);
+
+		if ( $has_kid ) {
+			echo '<ul class="sub-menu">';
+			xc_render_nav_level( $tree, $id, $depth + 1 );
+			echo '</ul>';
+		}
+		echo '</li>';
+	}
+}
+
+/**
+ * Un item de menu pointe-t-il vers la page en cours ?
+ *
+ * @param object $item Item de menu.
+ * @return bool
+ */
+function xc_nav_item_current( $item ) {
+	if ( ! is_object( $item ) ) {
+		return false;
+	}
+
+	if ( isset( $item->object, $item->object_id ) ) {
+		if ( 'category' === $item->object && is_category( (int) $item->object_id ) ) {
+			return true;
+		}
+		if ( 'page' === $item->object && is_page( (int) $item->object_id ) ) {
+			return true;
+		}
+		if ( 'post_type' === $item->type && 'post' === $item->object && is_singular( 'post' ) && get_queried_object_id() === (int) $item->object_id ) {
+			return true;
+		}
+	}
+
+	$url = isset( $item->url ) ? trim( (string) $item->url ) : '';
+	if ( '' === $url ) {
+		return false;
+	}
+
+	$path = untrailingslashit( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+
+	$request = '';
+	if ( isset( $GLOBALS['wp'] ) && is_object( $GLOBALS['wp'] ) && isset( $GLOBALS['wp']->request ) ) {
+		$request = (string) $GLOBALS['wp']->request;
+	}
+	$here = untrailingslashit( (string) wp_parse_url( home_url( '/' . $request ), PHP_URL_PATH ) );
+
+	return '' !== $path && $path === $here;
+}
+
+/**
+ * Identifiant du menu à afficher : celui de l'emplacement, sinon un menu
+ * portant un nom évident (« Menu principal », « Navigation principale »…) et
+ * contenant des éléments. 0 si aucun.
+ *
+ * Dénouage du cas « j'ai créé mon menu mais rien ne change » : un menu jamais
+ * affecté à l'emplacement est malgré tout reconnu.
+ *
+ * @return int
+ */
+function xc_resolve_primary_menu() {
+	$locations = get_nav_menu_locations();
+	if ( ! empty( $locations['primary'] ) ) {
+		$menu = wp_get_nav_menu_object( $locations['primary'] );
+		if ( $menu && wp_get_nav_menu_items( $menu->term_id ) ) {
+			return (int) $menu->term_id;
+		}
+	}
+
+	$wanted = array(
+		strtolower( __( 'Menu principal', 'xpress-congo' ) ),
+		strtolower( __( 'Navigation principale', 'xpress-congo' ) ),
+		'menu principal',
+		'main menu',
+		'primary menu',
+		'navigation',
+	);
+
+	foreach ( wp_get_nav_menus() as $menu ) {
+		$name = strtolower( $menu->name );
+		$hit  = false;
+		foreach ( $wanted as $needle ) {
+			if ( $needle && ( $name === $needle || false !== strpos( $name, $needle ) ) ) {
+				$hit = true;
+				break;
+			}
+		}
+		if ( $hit && wp_get_nav_menu_items( $menu->term_id ) ) {
+			return (int) $menu->term_id;
+		}
+	}
+
+	return 0;
+}
+
+/**
+ * Menu principal : menu affecte s'il contient des elements, sinon menu de secours.
+ *
+ * Trois niveaux de repli, pour qu'aucune configuration ne laisse la barre vide :
+ * 1. le menu affecte a l'emplacement, complete par les rubriques oubliees ;
+ * 2. a defaut, un menu du site portant un nom evident (« Menu principal ») ;
+ * 3. a defaut, le menu automatique construit sur toutes les rubriques
+ *    (xc_fallback_menu) — jamais la liste des pages, balise par defaut de
+ *    wp_nav_menu() qui donnait « Charte editoriale / Publicite » en guise de menu.
  */
 function xc_primary_menu() {
-	$locations = get_nav_menu_locations();
-	if ( isset( $locations['primary'] ) ) {
-		$menu  = wp_get_nav_menu_object( $locations['primary'] );
-		$items = $menu ? wp_get_nav_menu_items( $menu->term_id ) : array();
-		if ( $menu && $items ) {
-			wp_nav_menu(
-				array(
-					'theme_location' => 'primary',
-					'container'      => false,
-					'menu_class'     => 'xc-menu',
-					'menu_id'        => 'primary-menu',
-					'fallback_cb'    => 'xc_fallback_menu',
-				)
+	$menu_id = xc_resolve_primary_menu();
+
+	if ( $menu_id ) {
+		if ( xc_use_theme_menu_renderer() ) {
+			if ( xc_render_primary_menu( $menu_id ) ) {
+				return;
+			}
+		} else {
+			$args = array(
+				'menu'        => $menu_id,
+				'container'   => false,
+				'menu_class'  => 'xc-menu',
+				'menu_id'     => 'primary-menu',
+				'fallback_cb' => 'xc_fallback_menu',
 			);
+
+			$locations = get_nav_menu_locations();
+			if ( ! empty( $locations['primary'] ) && (int) $locations['primary'] === $menu_id ) {
+				unset( $args['menu'] );
+				$args['theme_location'] = 'primary';
+			}
+
+			wp_nav_menu( $args );
 			return;
 		}
 	}
+
 	xc_fallback_menu();
 }
 

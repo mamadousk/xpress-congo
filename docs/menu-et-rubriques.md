@@ -24,6 +24,37 @@ présentes dans votre WordPress, à chaque affichage.
 Filtres disponibles : `xc_preferred_categories` (ordre et synonymes de slugs),
 `xc_site_categories` (liste finale des rubriques).
 
+## Le menu affecté est incomplet ? Le thème le complète
+
+Cas rencontré sur xpresscongo.com : le menu affecté à *Navigation principale* ne
+contenait que deux pages (« Charte éditoriale », « Publicité et partenariats »).
+WordPress affiche ce menu tel quel — il n'y a donc **aucune rubrique** dans la
+barre, et changer de version du thème n'y change rien : ce n'est pas le thème qui
+décide du contenu, c'est l'affectation de l'emplacement.
+
+Depuis la 1.1.2, deux sécurités :
+
+- **Complément automatique** (case *Ajouter les rubriques oubliées du menu*,
+  réglée sur **oui** par défaut — Customizer → *Xpress Congo — menu et
+  rubriques*) : les rubriques du site qui ne sont pas dans le menu sont ajoutées
+  **à la suite**, avec leurs sous-rubriques en déroulant. Les entrées déjà
+  présentes gardent votre ordre, aucun doublon n'est créé.
+- **Repli sur le nom du menu** : si aucun menu n'est affecté à l'emplacement, le
+  thème cherche un menu nommé « Menu principal » / « Navigation principale » /
+  « Main menu » qui contient des éléments et l'utilise. Réglez l'option ci-dessus
+  sur non pour revenir au comportement strict de WordPress.
+
+Le thème rend lui-même la liste (`xc_render_primary_menu()`), volontairement : le
+cœur n'appelle jamais `Walker::end()` (seuls `start_lvl()`/`end_lvl()` le sont) et
+les items injectés via `wp_nav_menu_objects` ne reçoivent pas les classes
+`current-menu-*`. La classe `xc-menu-auto` identifie les entrées ajoutées par le
+thème. Filtres : `xc_use_theme_menu_renderer` (false = `wp_nav_menu()`),
+`xc_menu_missing_categories`.
+
+**Note** : une rubrique déjà présente dans le menu conserve la structure voulue —
+le thème n'ajoute pas ses sous-rubriques. Si vous voulez la hiérarchie complète,
+ajoutez-les vous-même dans *Apparence → Menus* (glissez l'enfant sous le parent).
+
 ## Vous voyez un menu incomplet ?
 
 Dans l'ordre, du plus simple au plus radical :
