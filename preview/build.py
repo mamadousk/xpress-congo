@@ -364,8 +364,14 @@ HEADER = """
 			</div>
 		</nav>
 	</header>
-""" % ("<li class=\"current-menu-item\"><a href=\"#\">Accueil</a></li>"
-       + "".join('<li><a href="#">%s</a></li>' % e(m) for m in MENU[1:]))
+""" % (
+    # Reproduit xc_fallback_menu() : Accueil + toutes les rubriques, sous-rubriques en déroulant.
+    '<li class="current-menu-item"><a href="index.html">Accueil</a></li>'
+    + '<li class="menu-item-has-children"><a href="#">Actualité RDC</a>'
+      '<ul class="sub-menu"><li><a href="#">Kinshasa</a></li>'
+      '<li><a href="#">Éducation</a></li><li><a href="#">Santé</a></li></ul></li>'
+    + "".join('<li><a href="article.html">%s</a></li>' % e(m) for m in MENU[2:])
+)
 
 
 def hero():

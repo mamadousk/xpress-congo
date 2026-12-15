@@ -94,13 +94,8 @@
 			<div class="xc-container">
 				<div class="xc-nav__inner">
 					<?php
-					wp_nav_menu( array(
-						'theme_location' => 'primary',
-						'container'      => false,
-						'menu_class'     => 'xc-menu',
-						'menu_id'        => 'primary-menu',
-						'fallback_cb'    => 'xc_fallback_menu',
-					) );
+					// Menu affecté, sinon menu automatique construit sur TOUTES les rubriques.
+					xc_primary_menu();
 					?>
 					<a class="xc-nav__live" href="<?php echo esc_url( home_url( '/' ) ); ?>#newsletter">
 						<span class="xc-dot"></span><?php esc_html_e( 'S\'abonner', 'xpress-congo' ); ?>

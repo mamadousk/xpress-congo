@@ -28,6 +28,9 @@ $xc_secondary = new WP_Query( array(
 	'post_status'         => 'publish',
 ) );
 
+// Rubriques réellement présentes sur le site (toutes, dans l'ordre éditorial du thème).
+$xc_sections = array_slice( xc_site_categories( true ), 0, 7 );
+
 /**
  * Affiche une section de rubrique si des articles existent.
  *
@@ -38,8 +41,13 @@ $xc_secondary = new WP_Query( array(
  * @param bool   $with_ad  Insère une annonce native dans la grille (1 par page).
  */
 function xc_home_section( $slug, $label, $count = 3, $layout = 'grid', $with_ad = false ) {
-	$cat = get_category_by_slug( $slug );
+	// Accepte un slug, puis se rabat sur le nom de la rubrique (les installations
+	// n'ont pas toujours les slugs attendus : « affaires » vs « economie »…).
+	$cat = get_category_by_slug( (string) $slug );
 	if ( ! $cat ) {
+		$cat = xc_find_category( array( $slug, $label ) );
+	}
+	if ( ! $cat || is_wp_error( $cat ) ) {
 		return;
 	}
 	$q = new WP_Query( array(
@@ -244,9 +252,16 @@ function xc_home_section( $slug, $label, $count = 3, $layout = 'grid', $with_ad 
 		<?php endif; ?>
 
 		<?php
-		xc_home_section( 'rdc', __( 'Actualité RDC', 'xpress-congo' ), 5, 'split' );
-		xc_home_section( 'afrique', __( 'Afrique', 'xpress-congo' ), 3, 'grid', true );
-		xc_home_section( 'international', __( 'International', 'xpress-congo' ), 3 );
+		// Les trois premières rubriques : la première en layout « split », la suivante avec l'annonce native.
+		foreach ( array_slice( $xc_sections, 0, 3 ) as $xc_i => $xc_sec ) :
+			xc_home_section(
+				$xc_sec['slug'],
+				$xc_sec['label'],
+				0 === $xc_i ? 5 : 3,
+				0 === $xc_i ? 'split' : 'grid',
+				1 === $xc_i
+			);
+		endforeach;
 		?>
 
 		<section class="xc-newsletter" id="newsletter">
@@ -268,10 +283,10 @@ function xc_home_section( $slug, $label, $count = 3, $layout = 'grid', $with_ad 
 		</section>
 
 		<?php
-		xc_home_section( 'economie', __( 'Économie', 'xpress-congo' ), 3 );
-		xc_home_section( 'sport', __( 'Sport', 'xpress-congo' ), 3 );
-		xc_home_section( 'culture', __( 'Culture & musique', 'xpress-congo' ), 3 );
-		xc_home_section( 'technologie', __( 'Technologie & innovation', 'xpress-congo' ), 3 );
+		// Les rubriques suivantes (elles aussi détectées automatiquement).
+		foreach ( array_slice( $xc_sections, 3 ) as $xc_sec ) :
+			xc_home_section( $xc_sec['slug'], $xc_sec['label'], 3 );
+		endforeach;
 		?>
 
 	</div>
