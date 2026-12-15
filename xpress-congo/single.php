@@ -17,7 +17,7 @@ get_header();
 			<article <?php post_class(); ?>>
 
 				<header class="xc-article-hero">
-					<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+					<div class="xc-article-hero__top">
 						<?php echo xc_category_link(); ?>
 						<?php xc_sponsored_badge(); ?>
 					</div>
@@ -106,7 +106,7 @@ get_header();
 							) );
 							if ( $xc_related->have_posts() ) :
 								?>
-								<section class="xc-section" style="max-width:760px;margin-inline:auto;">
+								<section class="xc-section xc-section--narrow">
 									<div class="xc-section__head">
 										<h2 class="xc-section__title"><?php esc_html_e( 'À lire aussi', 'xpress-congo' ); ?></h2>
 									</div>
@@ -117,7 +117,7 @@ get_header();
 											?>
 											<article <?php post_class( 'xc-card' ); ?>>
 												<?php xc_thumbnail( 'xc-card', '4x3' ); ?>
-												<h3 class="xc-card__title" style="font-size:.98rem;"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
+												<h3 class="xc-card__title xc-card__title--sm"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
 												<div class="xc-meta"><span><?php echo esc_html( get_the_date() ); ?></span></div>
 											</article>
 											<?php

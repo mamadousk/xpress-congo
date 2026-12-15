@@ -27,8 +27,8 @@ if ( ! is_active_sidebar( 'sidebar-article' ) ) {
 				?>
 			</ul>
 		</section>
-		<div class="xc-ad"><?php esc_html_e( 'Emplacement publicitaire — 300 × 250', 'xpress-congo' ); ?></div>
-	</aside>
+		<?php // Demi-page AdSense (300 × 600), masquée pour les visiteurs tant que le bloc n'est pas configuré. ?>
+		<?php xc_ad( 'sidebar' ); ?>	</aside>
 	<?php
 	return;
 }

@@ -1,0 +1,4 @@
+# Outils d'aperçu local (générés par preview/build.py, non livrés dans le thème)
+preview/index.html
+preview/article.html
+preview/theme/
