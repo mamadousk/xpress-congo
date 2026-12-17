@@ -70,10 +70,6 @@
 				</div>
 
 				<div class="xc-header__actions">
-					<a class="xc-btn-subscribe" href="<?php echo esc_url( xc_opt( 'xc_newsletter_url', '#newsletter' ) ); ?>">
-						<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg>
-						<?php esc_html_e( 'Newsletter', 'xpress-congo' ); ?>
-					</a>
 					<button type="button" class="xc-search-toggle" aria-expanded="false" aria-controls="xc-search-panel">
 						<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
 						<span><?php esc_html_e( 'Rechercher', 'xpress-congo' ); ?></span>
@@ -97,9 +93,6 @@
 					// Menu affecté, sinon menu automatique construit sur TOUTES les rubriques.
 					xc_primary_menu();
 					?>
-					<a class="xc-nav__live" href="<?php echo esc_url( home_url( '/' ) ); ?>#newsletter">
-						<span class="xc-dot"></span><?php esc_html_e( 'S\'abonner', 'xpress-congo' ); ?>
-					</a>
 				</div>
 			</div>
 		</nav>

@@ -230,16 +230,6 @@ pre { background: var(--xc-navy); color: #e8eefb; padding: 1.2em; border-radius:
 .xc-header__search { display: none; padding-bottom: 18px; }
 .xc-header__search.is-open { display: block; animation: xc-fade-down .28s var(--xc-ease); }
 @keyframes xc-fade-down { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-.xc-btn-subscribe {
-  display: inline-flex; align-items: center; gap: 8px;
-  height: 42px; padding: 0 20px; border-radius: 999px;
-  background: var(--xc-orange); color: #fff; font-weight: 800; font-size: .84rem;
-  font-family: var(--xc-font-head);
-  box-shadow: 0 8px 20px -10px rgba(242, 101, 34, .9);
-  transition: background var(--xc-speed), transform var(--xc-speed), box-shadow var(--xc-speed);
-}
-.xc-btn-subscribe:hover { background: var(--xc-orange-dark); color: #fff; transform: translateY(-1px); box-shadow: 0 12px 24px -10px rgba(242, 101, 34, .95); }
-
 /* Navigation */
 .xc-nav {
   background: rgba(255, 255, 255, .92);
@@ -291,15 +281,6 @@ pre { background: var(--xc-navy); color: #e8eefb; padding: 1.2em; border-radius:
 }
 .xc-menu .sub-menu a::after { display: none; }
 .xc-menu .sub-menu a:hover { background: var(--xc-navy-soft); }
-.xc-nav__live {
-  margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 7px;
-  align-self: center; padding: 7px 14px; border-radius: 999px;
-  background: var(--xc-navy); color: #fff; font-family: var(--xc-font-head);
-  font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
-}
-.xc-nav__live .xc-dot { background: var(--xc-orange); }
-.xc-nav__live:hover { background: var(--xc-orange); color: #fff; }
-
 /* =========================================================
    4. BANDEAU « DERNIÈRES MINUTES » — DÉFILEMENT INFINI
    ========================================================= */
@@ -933,7 +914,6 @@ pre { background: var(--xc-navy); color: #e8eefb; padding: 1.2em; border-radius:
 @media (max-width: 860px) {
   body { font-size: 16px; }
   .xc-menu-toggle { display: inline-flex; }
-  .xc-btn-subscribe { display: none; }
   .xc-nav { position: static; border-top: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .xc-nav.is-stuck { box-shadow: none; }
   .xc-nav__inner { display: none; padding-bottom: 12px; }
@@ -944,7 +924,6 @@ pre { background: var(--xc-navy); color: #e8eefb; padding: 1.2em; border-radius:
   .xc-menu .current-menu-item > a, .xc-menu .current-menu-parent > a { color: var(--xc-orange); }
   .xc-menu .sub-menu { display: block; position: static; box-shadow: none; border: 0; padding: 0 0 0 14px; min-width: 0; opacity: 1; visibility: visible; transform: none; }
   .xc-menu .sub-menu a { padding: 8px 0; }
-  .xc-nav__live { display: none; }
   .xc-front-secondary, .xc-grid-3, .xc-grid-4, .xc-grid-2, .xc-duo { grid-template-columns: 1fr; }
   .xc-lead { min-height: 320px; }
   .xc-topbar .xc-container { justify-content: flex-start; }
@@ -1026,4 +1005,108 @@ pre { background: var(--xc-navy); color: #e8eefb; padding: 1.2em; border-radius:
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .js .xc-reveal { opacity: 1; transform: none; }
+}
+
+/* Finitions ciblées : une desktop équilibrée et une sidebar d'article qui reste dans son cadre. */
+@media (min-width: 1081px) {
+  /* Le visuel principal s'étire avec la colonne des actualités, sans changer le mobile/tablette. */
+  .xc-front-hero { align-items: stretch; }
+
+  /* Un rythme un peu plus compact sur l'accueil, sans toucher aux pages article. */
+  .home .xc-main .xc-section { margin-top: 50px; }
+  .home .xc-main .xc-newsletter { margin-top: 54px; }
+
+  .xc-article-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 320px);
+    gap: clamp(24px, 3vw, 40px);
+  }
+}
+
+.xc-article-layout > * { min-width: 0; }
+.xc-article-layout .xc-sidebar,
+.xc-article-layout .xc-sidebar > * {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.xc-article-layout .xc-sidebar { overflow-wrap: anywhere; }
+
+/* Les blocs WordPress (recherche, articles/commentaires récents) reprennent la charte du thème. */
+.xc-article-layout .xc-sidebar :is(.wp-block-heading, .widget-title, .wp-block-search__label) {
+  display: block;
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--xc-line);
+  color: var(--xc-navy);
+  font-family: var(--xc-font-head);
+  font-size: .82rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.xc-article-layout .xc-sidebar :is(.wp-block-latest-posts__list, .wp-block-latest-comments, .wp-block-categories-list, .wp-block-archives) {
+  display: grid;
+  gap: 12px;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.xc-article-layout .xc-sidebar li,
+.xc-article-layout .xc-sidebar a,
+.xc-article-layout .xc-sidebar p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.xc-article-layout .xc-sidebar li { line-height: 1.45; }
+.xc-article-layout .xc-sidebar a { font-size: .9rem; }
+
+.xc-article-layout .xc-sidebar .wp-block-search,
+.xc-article-layout .xc-sidebar .wp-block-search__inside-wrapper {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.xc-article-layout .xc-sidebar .wp-block-search__inside-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+}
+.xc-article-layout .xc-sidebar .wp-block-search__input {
+  flex: 1 1 140px;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--xc-line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--xc-ink);
+  font: inherit;
+  font-size: .86rem;
+}
+.xc-article-layout .xc-sidebar .wp-block-search__button {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 42px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--xc-navy);
+  border-radius: 6px;
+  background: var(--xc-navy);
+  color: #fff;
+  font-family: var(--xc-font-head);
+  font-size: .78rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.xc-article-layout .xc-sidebar .wp-block-search__button:hover {
+  border-color: var(--xc-orange);
+  background: var(--xc-orange);
 }
