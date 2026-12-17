@@ -71,7 +71,7 @@ get_header();
 					</p>
 				<?php endif; ?>
 
-				<div class="xc-split">
+				<div class="xc-split xc-article-layout">
 					<div>
 						<div class="xc-entry">
 							<?php the_content(); ?>

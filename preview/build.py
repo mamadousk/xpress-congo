@@ -330,10 +330,6 @@ HEADER = """
 					</a>
 				</div>
 				<div class="xc-header__actions">
-					<a class="xc-btn-subscribe" href="#newsletter">
-						<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg>
-						Newsletter
-					</a>
 					<button type="button" class="xc-search-toggle" aria-expanded="false" aria-controls="xc-search-panel">
 						<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
 						<span>Rechercher</span>
@@ -359,7 +355,6 @@ HEADER = """
 					<ul id="primary-menu" class="xc-menu">
 						%s
 					</ul>
-					<a class="xc-nav__live" href="#newsletter"><span class="xc-dot"></span>S'abonner</a>
 				</div>
 			</div>
 		</nav>
@@ -568,8 +563,24 @@ def article():
     side = """
 				<aside class="xc-sidebar" aria-label="Colonne latérale">
 					<section class="xc-widget">
-						<h2 class="xc-widget__title">À la une</h2>
-						<ul>%s</ul>
+						<form role="search" class="wp-block-search">
+							<label class="wp-block-search__label" for="preview-search">Rechercher</label>
+							<div class="wp-block-search__inside-wrapper">
+								<input class="wp-block-search__input" id="preview-search" type="search" placeholder="Rechercher…">
+								<button class="wp-block-search__button" type="submit">Rechercher</button>
+							</div>
+						</form>
+					</section>
+					<section class="xc-widget">
+						<h2 class="wp-block-heading">Articles récents</h2>
+						<ul class="wp-block-latest-posts__list">%s</ul>
+					</section>
+					<section class="xc-widget">
+						<h2 class="wp-block-heading">Commentaires récents</h2>
+						<ul class="wp-block-latest-comments">
+							<li><a href="#">La Rédaction</a> dans « RDC : recensement général »</li>
+							<li><a href="#">Trésor Kabongo</a> dans « Actualité à Kinshasa »</li>
+						</ul>
 					</section>
 					%s
 				</aside>""" % (
@@ -615,7 +626,7 @@ def article():
 					""" + placeholder("16x9", "Actualité RDC", mono=False) + """
 					<figcaption class="xc-caption">""" + e(CAPTION) + """</figcaption>
 				</figure>
-				<div class="xc-split">
+				<div class="xc-split xc-article-layout">
 					<div>
 						<div class="xc-entry">
 							""" + corps + """
