@@ -1136,3 +1136,31 @@ pre { background: var(--xc-navy); color: #e8eefb; padding: 1.2em; border-radius:
   border-color: var(--xc-orange);
   background: var(--xc-orange);
 }
+
+/* =========================================================
+   14. FINITIONS PRO
+   Retouches ciblées sur l'existant : aucune nouvelle logique,
+   aucun changement sur les emplacements publicitaires (section 4 bis).
+   ========================================================= */
+
+/* Ancres (skip-link, #newsletter…) : la cible ne passe plus sous le menu collant. */
+[id] { scroll-margin-top: 90px; }
+.admin-bar [id] { scroll-margin-top: 122px; }
+
+/* Typographie : évite les mots orphelins en fin de paragraphe et de titre court. */
+p, li, .xc-card__excerpt, .xc-lead__excerpt, .xc-dek, .xc-feature p { text-wrap: pretty; }
+
+/* Sur écran tactile, pas de « soulèvement » de carte resté actif après un tap. */
+@media (hover: none) {
+  .xc-card:hover, .xc-side-card:hover, .xc-btn:hover,
+  .xc-search-toggle:hover, .xc-menu-toggle:hover, .xc-share a:hover, .xc-share button:hover {
+    transform: none;
+  }
+  .xc-card:hover .xc-thumb img, .xc-side-card:hover .xc-thumb img { transform: none; }
+}
+
+/* Numéros du classement « Les plus lus » : plus lisibles sur fond blanc. */
+.xc-numbered li::before { color: #b8c5d9; }
+
+/* Tableaux larges : défilement horizontal dans l'article au lieu d'un débordement sur mobile. */
+.xc-entry table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
