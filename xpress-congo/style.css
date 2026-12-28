@@ -1164,3 +1164,106 @@ p, li, .xc-card__excerpt, .xc-lead__excerpt, .xc-dek, .xc-feature p { text-wrap:
 
 /* Tableaux larges : défilement horizontal dans l'article au lieu d'un débordement sur mobile. */
 .xc-entry table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* =========================================================
+   15. DIRECTION « MÉDIA URBAIN » (inspirée de Booska-P)
+   Bandeau sombre, titres condensés en italique, accent violet,
+   rubriques en hashtag. Seules les couleurs, polices et habillages
+   changent : aucune logique PHP, aucun emplacement AdSense.
+   ========================================================= */
+:root {
+  --xc-night: #0d0b1f;
+  --xc-night-2: #17132e;
+  --xc-night-line: rgba(255, 255, 255, .1);
+  --xc-orange: #8e4dff;
+  --xc-orange-dark: #6d2fe0;
+  --xc-orange-soft: #f3edff;
+  --xc-font-display: "Barlow Condensed", "Archivo", "Arial Narrow", sans-serif;
+}
+
+/* --- En-tête sombre --- */
+.xc-topbar { background: var(--xc-night); color: #aeb4cc; }
+.xc-topbar__date { color: #d6d9ea; }
+.xc-header { background: var(--xc-night); border-bottom: 0; }
+.xc-brand__name { font-family: var(--xc-font-display); font-weight: 800; font-size: 1.85rem; color: #fff; }
+.xc-brand__tagline { color: #9aa2bf; }
+.xc-brand__mark svg circle { stroke: #fff; }
+.xc-brand__mark svg path:first-of-type { stroke: #fff; }
+.xc-brand__mark svg path:last-of-type { stroke: var(--xc-orange); }
+.xc-search-toggle, .xc-menu-toggle {
+  background: transparent; color: #fff; border-color: var(--xc-night-line);
+}
+.xc-search-toggle:hover, .xc-menu-toggle:hover { background: rgba(255, 255, 255, .08); border-color: #fff; }
+.xc-header__search input[type="search"] { background: var(--xc-night-2); color: #fff; border-color: var(--xc-night-line); }
+
+.xc-nav {
+  background: var(--xc-night-2); border-top: 0;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.xc-nav.is-stuck { background: var(--xc-night); }
+.xc-menu a {
+  font-family: var(--xc-font-display); font-style: italic; font-weight: 800;
+  font-size: 1.18rem; letter-spacing: .02em; color: #fff;
+}
+.xc-menu a:hover, .xc-menu .current-menu-item > a, .xc-menu .current_page_item > a { color: var(--xc-orange); }
+.xc-menu .sub-menu { background: var(--xc-night); border-color: var(--xc-night-line); }
+.xc-menu .sub-menu a { font-family: var(--xc-font-head); font-style: normal; font-size: .82rem; color: #e6e8f4; }
+.xc-menu .sub-menu a:hover { background: var(--xc-night-2); }
+
+/* --- Titres : condensés, en italique pour les rubriques --- */
+.xc-lead__title, .xc-card__title, .xc-side-card__title, .xc-feature__title, .xc-list__title,
+.xc-widget__title, .xc-newsletter h2 {
+  font-family: var(--xc-font-display); font-weight: 800; letter-spacing: 0; line-height: 1.02;
+}
+.xc-card__title { font-size: 1.42rem; }
+.xc-side-card__title { font-size: 1.22rem; }
+.xc-lead__title { font-size: clamp(2rem, 4.2vw, 3.4rem); }
+.xc-section__title {
+  font-family: var(--xc-font-display); font-style: italic; font-weight: 800;
+  font-size: 2.1rem; letter-spacing: 0; text-transform: uppercase; color: var(--xc-night);
+}
+.xc-section__head { border-bottom: 2px solid var(--xc-night); }
+.xc-section__title::after { background: var(--xc-cat); height: 4px; bottom: -16px; }
+.xc-widget__title { font-style: italic; font-size: 1.25rem; text-transform: uppercase; letter-spacing: 0; color: var(--xc-night); }
+
+/* --- Rubriques en hashtag (#CINÉMA) --- */
+.xc-kicker { font-family: var(--xc-font-display); font-style: italic; font-size: .9rem; letter-spacing: .06em; }
+.xc-kicker .xc-kicker__mark { display: none; }
+.xc-kicker::before { content: "#"; font-weight: 800; }
+.xc-lead__body .xc-kicker { background: var(--xc-orange); }
+
+/* --- Une : fond sombre, comme la vitrine du site de référence --- */
+.xc-lead { background: var(--xc-night); }
+.xc-lead__title a:hover { color: #d9c8ff; }
+.xc-lead .xc-meta, .xc-lead .xc-meta a, .xc-lead .xc-meta span { color: #aeb4cc; }
+.xc-lead__excerpt { color: #d4d8ea; }
+
+/* --- Article : bandeau titre sombre --- */
+.single .xc-article-hero {
+  background: var(--xc-night); color: #fff; padding: clamp(22px, 4vw, 40px);
+  border-radius: var(--xc-radius-lg); max-width: 820px;
+}
+.single .xc-article-hero h1 { color: #fff; font-family: var(--xc-font-display); font-weight: 800; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.02; }
+.single .xc-article-hero .xc-dek { color: #d4d8ea; }
+.single .xc-article-hero .xc-article-meta { color: #aeb4cc; border-color: var(--xc-night-line); }
+.single .xc-article-hero .xc-article-meta__author { color: #fff; }
+.single .xc-article-hero .xc-share a, .single .xc-article-hero .xc-share button { background: transparent; color: #fff; border-color: var(--xc-night-line); }
+.single .xc-article-hero .xc-share a:hover, .single .xc-article-hero .xc-share button:hover { background: #fff; color: var(--xc-night); }
+
+/* --- Blocs de fond sombre --- */
+.xc-newsletter {
+  background:
+    radial-gradient(120% 160% at 100% 0%, rgba(142, 77, 255, .55) 0%, rgba(142, 77, 255, 0) 55%),
+    linear-gradient(120deg, var(--xc-night) 0%, var(--xc-night-2) 100%);
+}
+.xc-footer { background: var(--xc-night); }
+.xc-footer::before { background: linear-gradient(90deg, var(--xc-orange) 0%, var(--xc-orange-dark) 40%, var(--xc-night-2) 100%); }
+.xc-ticker::before { background: linear-gradient(90deg, var(--xc-orange) 0%, #b89bff 30%, var(--xc-night-2) 100%); }
+
+@media (max-width: 860px) {
+  .xc-nav { background: var(--xc-night-2); }
+  .xc-menu a { border-bottom-color: var(--xc-night-line); color: #fff; }
+  .xc-menu .sub-menu a { color: #e6e8f4; }
+  .xc-section__title { font-size: 1.7rem; }
+  .single .xc-article-hero { border-radius: var(--xc-radius); }
+}
