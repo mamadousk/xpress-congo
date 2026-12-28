@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'XC_VERSION', '1.1.3' );
+define( 'XC_VERSION', '1.1.4' );
 
 /* -------------------------------------------------------------------------
  * 1. Configuration du thème
