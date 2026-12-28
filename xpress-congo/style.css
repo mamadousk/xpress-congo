@@ -1136,3 +1136,234 @@ pre { background: var(--xc-navy); color: #e8eefb; padding: 1.2em; border-radius:
   border-color: var(--xc-orange);
   background: var(--xc-orange);
 }
+
+/* =========================================================
+   14. FINITIONS PRO
+   Retouches ciblées sur l'existant : aucune nouvelle logique,
+   aucun changement sur les emplacements publicitaires (section 4 bis).
+   ========================================================= */
+
+/* Ancres (skip-link, #newsletter…) : la cible ne passe plus sous le menu collant. */
+[id] { scroll-margin-top: 90px; }
+.admin-bar [id] { scroll-margin-top: 122px; }
+
+/* Typographie : évite les mots orphelins en fin de paragraphe et de titre court. */
+p, li, .xc-card__excerpt, .xc-lead__excerpt, .xc-dek, .xc-feature p { text-wrap: pretty; }
+
+/* Sur écran tactile, pas de « soulèvement » de carte resté actif après un tap. */
+@media (hover: none) {
+  .xc-card:hover, .xc-side-card:hover, .xc-btn:hover,
+  .xc-search-toggle:hover, .xc-menu-toggle:hover, .xc-share a:hover, .xc-share button:hover {
+    transform: none;
+  }
+  .xc-card:hover .xc-thumb img, .xc-side-card:hover .xc-thumb img { transform: none; }
+}
+
+/* Numéros du classement « Les plus lus » : plus lisibles sur fond blanc. */
+.xc-numbered li::before { color: #b8c5d9; }
+
+/* Tableaux larges : défilement horizontal dans l'article au lieu d'un débordement sur mobile. */
+.xc-entry table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* =========================================================
+   15. DIRECTION « MÉDIA URBAIN » (inspirée de Booska-P)
+   Bandeau bleu nuit, titres condensés en italique, accent orange,
+   rubriques en hashtag. Mise en page inspirée de Booska-P ; couleurs Xpress Congo. Seules les couleurs, polices et habillages
+   changent : aucune logique PHP, aucun emplacement AdSense.
+   ========================================================= */
+:root {
+  --xc-night: #0b1f3a;
+  --xc-night-2: #14305a;
+  --xc-night-line: rgba(255, 255, 255, .1);
+  --xc-orange: #f26522;
+  --xc-orange-dark: #d0511a;
+  --xc-orange-soft: #fff2e9;
+  --xc-font-display: "Barlow Condensed", "Archivo", "Arial Narrow", sans-serif;
+}
+
+/* --- En-tête sombre --- */
+.xc-topbar { background: var(--xc-night); color: #aeb4cc; }
+.xc-topbar__date { color: #d6d9ea; }
+.xc-header { background: var(--xc-night); border-bottom: 0; }
+.xc-brand__name { font-family: var(--xc-font-display); font-weight: 800; font-size: 1.85rem; color: #fff; }
+.xc-brand__tagline { color: #9aa2bf; }
+.xc-brand__mark svg circle { stroke: #fff; }
+.xc-brand__mark svg path:first-of-type { stroke: #fff; }
+.xc-brand__mark svg path:last-of-type { stroke: var(--xc-orange); }
+.xc-search-toggle, .xc-menu-toggle {
+  background: transparent; color: #fff; border-color: var(--xc-night-line);
+}
+.xc-search-toggle:hover, .xc-menu-toggle:hover { background: rgba(255, 255, 255, .08); border-color: #fff; }
+.xc-header__search input[type="search"] { background: var(--xc-night-2); color: #fff; border-color: var(--xc-night-line); }
+
+.xc-nav {
+  background: var(--xc-night-2); border-top: 0;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.xc-nav.is-stuck { background: var(--xc-night); }
+.xc-menu a {
+  font-family: var(--xc-font-display); font-style: italic; font-weight: 800;
+  font-size: 1.18rem; letter-spacing: .02em; color: #fff;
+}
+.xc-menu a:hover, .xc-menu .current-menu-item > a, .xc-menu .current_page_item > a { color: var(--xc-orange); }
+.xc-menu .sub-menu { background: var(--xc-night); border-color: var(--xc-night-line); }
+.xc-menu .sub-menu a { font-family: var(--xc-font-head); font-style: normal; font-size: .82rem; color: #e6e8f4; }
+.xc-menu .sub-menu a:hover { background: var(--xc-night-2); }
+
+/* --- Titres : condensés, en italique pour les rubriques --- */
+.xc-lead__title, .xc-card__title, .xc-side-card__title, .xc-feature__title, .xc-list__title,
+.xc-widget__title, .xc-newsletter h2 {
+  font-family: var(--xc-font-display); font-weight: 800; letter-spacing: 0; line-height: 1.02;
+}
+.xc-card__title { font-size: 1.42rem; }
+.xc-side-card__title { font-size: 1.22rem; }
+.xc-lead__title { font-size: clamp(2rem, 4.2vw, 3.4rem); }
+.xc-section__title {
+  font-family: var(--xc-font-display); font-style: italic; font-weight: 800;
+  font-size: 2.1rem; letter-spacing: 0; text-transform: uppercase; color: var(--xc-night);
+}
+.xc-section__head { border-bottom: 2px solid var(--xc-night); }
+.xc-section__title::after { background: var(--xc-cat); height: 4px; bottom: -16px; }
+.xc-widget__title { font-style: italic; font-size: 1.25rem; text-transform: uppercase; letter-spacing: 0; color: var(--xc-night); }
+
+/* --- Rubriques en hashtag (#CINÉMA) --- */
+.xc-kicker { font-family: var(--xc-font-display); font-style: italic; font-size: .9rem; letter-spacing: .06em; }
+.xc-kicker .xc-kicker__mark { display: none; }
+.xc-kicker::before { content: "#"; font-weight: 800; }
+.xc-lead__body .xc-kicker { background: var(--xc-orange); }
+
+/* --- Une : fond sombre, comme la vitrine du site de référence --- */
+.xc-lead { background: var(--xc-night); }
+.xc-lead__title a:hover { color: #ffd9c4; }
+.xc-lead .xc-meta, .xc-lead .xc-meta a, .xc-lead .xc-meta span { color: #aeb4cc; }
+.xc-lead__excerpt { color: #d4d8ea; }
+
+/* --- Article : bandeau titre sombre --- */
+.single .xc-article-hero {
+  background: var(--xc-night); color: #fff; padding: clamp(22px, 4vw, 40px);
+  border-radius: var(--xc-radius-lg); max-width: 820px;
+}
+.single .xc-article-hero h1 { color: #fff; font-family: var(--xc-font-display); font-weight: 800; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.02; }
+.single .xc-article-hero .xc-dek { color: #d4d8ea; }
+.single .xc-article-hero .xc-article-meta { color: #aeb4cc; border-color: var(--xc-night-line); }
+.single .xc-article-hero .xc-article-meta__author { color: #fff; }
+.single .xc-article-hero .xc-share a, .single .xc-article-hero .xc-share button { background: transparent; color: #fff; border-color: var(--xc-night-line); }
+.single .xc-article-hero .xc-share a:hover, .single .xc-article-hero .xc-share button:hover { background: #fff; color: var(--xc-night); }
+
+/* --- Blocs de fond sombre --- */
+.xc-newsletter {
+  background:
+    radial-gradient(120% 160% at 100% 0%, rgba(242, 101, 34, .55) 0%, rgba(142, 77, 255, 0) 55%),
+    linear-gradient(120deg, var(--xc-night) 0%, var(--xc-night-2) 100%);
+}
+.xc-footer { background: var(--xc-night); }
+.xc-footer::before { background: linear-gradient(90deg, var(--xc-orange) 0%, var(--xc-orange-dark) 40%, var(--xc-night-2) 100%); }
+.xc-ticker::before { background: linear-gradient(90deg, var(--xc-orange) 0%, #ffa06b 30%, var(--xc-night-2) 100%); }
+
+@media (max-width: 860px) {
+  .xc-nav { background: var(--xc-night-2); }
+  .xc-menu a { border-bottom-color: var(--xc-night-line); color: #fff; }
+  .xc-menu .sub-menu a { color: #e6e8f4; }
+  .xc-section__title { font-size: 1.7rem; }
+  .single .xc-article-hero { border-radius: var(--xc-radius); }
+}
+
+/* --- Bloc « Top articles » (accueil) --- */
+.xc-top-list {
+  list-style: none; margin: 0; padding: 0; display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 0 var(--xc-gap);
+}
+.xc-top-list li {
+  display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: start;
+  padding: 18px 0; border-top: 1px solid var(--xc-line);
+}
+.xc-top-list__rank {
+  font-family: var(--xc-font-display); font-style: italic; font-weight: 800;
+  font-size: 2.6rem; line-height: .9; color: var(--xc-orange);
+}
+.xc-top-list__title {
+  font-family: var(--xc-font-display); font-weight: 800; font-size: 1.25rem; line-height: 1.08; margin: 6px 0 6px;
+}
+.xc-top-list__title a { color: var(--xc-night); }
+.xc-top-list__title a:hover { color: var(--xc-orange); }
+
+/* =========================================================
+   16. LECTURE DES ARTICLES
+   Typographie et éléments du texte uniquement : aucune logique,
+   aucun emplacement publicitaire modifié.
+   ========================================================= */
+.xc-entry {
+  font-size: 1.14rem; line-height: 1.82; color: var(--xc-body);
+}
+.xc-entry p { margin-bottom: 1.35em; }
+.xc-entry strong { color: var(--xc-night); }
+
+/* Intertitres : condensés, avec un petit trait orange pour rythmer la lecture. */
+.xc-entry h2 {
+  font-family: var(--xc-font-display); font-weight: 800; font-size: 2.2rem; line-height: 1.04;
+  letter-spacing: 0; color: var(--xc-night); margin: 2.1em 0 .6em;
+}
+.xc-entry h2::before {
+  content: ""; display: block; width: 44px; height: 4px; margin-bottom: 14px;
+  background: var(--xc-orange);
+}
+.xc-entry h3 {
+  font-family: var(--xc-font-display); font-weight: 800; font-size: 1.65rem; line-height: 1.1;
+  letter-spacing: 0; color: var(--xc-night); margin: 1.8em 0 .5em;
+}
+
+/* Première lettre : grande capitale condensée en orange. */
+.xc-entry > p:first-of-type::first-letter {
+  font-family: var(--xc-font-display); font-weight: 800; font-size: 4.4rem;
+  line-height: .8; padding: .1em .1em 0 0; color: var(--xc-orange);
+}
+
+/* Citations : grand texte condensé en italique, filet orange. */
+.xc-entry blockquote,
+.xc-entry .wp-block-quote,
+.xc-entry .wp-block-pullquote {
+  margin: 2.2em 0; padding: .3em 0 .3em 26px;
+  border-left: 6px solid var(--xc-orange);
+  font-family: var(--xc-font-display); font-style: italic; font-weight: 700;
+  font-size: 1.75rem; line-height: 1.22; color: var(--xc-night);
+}
+.xc-entry blockquote p:last-child,
+.xc-entry .wp-block-quote p:last-child { margin-bottom: 0; }
+.xc-entry cite { display: block; margin-top: 12px; font-family: var(--xc-font-head); font-style: normal; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--xc-muted); }
+
+/* Listes : puce losange orange, comme les repères des rubriques. */
+.xc-entry ul { list-style: none; padding-left: 0; margin-bottom: 1.4em; }
+.xc-entry ul li { position: relative; padding-left: 1.5em; }
+.xc-entry ul li::before {
+  content: ""; position: absolute; left: .2em; top: .62em; width: 7px; height: 7px;
+  background: var(--xc-orange); transform: rotate(45deg);
+}
+.xc-entry ol { padding-left: 1.4em; margin-bottom: 1.4em; }
+.xc-entry ol li::marker { color: var(--xc-orange); font-weight: 800; }
+
+/* Images et légendes */
+.xc-entry figure, .xc-entry .wp-block-image { margin: 2.2em 0; }
+.xc-entry .wp-block-image img, .xc-entry figure img { border-radius: var(--xc-radius); }
+.xc-entry figcaption, .xc-entry .wp-element-caption {
+  font-size: .8rem; line-height: 1.5; color: var(--xc-muted); margin-top: 10px; text-align: left;
+}
+
+/* Séparateur : petit losange orange centré. */
+.xc-entry hr, .xc-entry .wp-block-separator {
+  width: 80px; margin: 2.6em auto; border: 0; border-top: 3px solid var(--xc-orange);
+}
+
+/* Le bloc auteur et l'encadré de mise à jour suivent le même langage. */
+.xc-author-box { border-left: 4px solid var(--xc-orange); }
+.xc-author-box h3 { font-family: var(--xc-font-display); font-weight: 800; font-size: 1.35rem; letter-spacing: 0; color: var(--xc-night); }
+.xc-update-note { border-left-width: 4px; }
+
+/* Bandeau titre de l'article : taille de lecture confortable sur mobile. */
+@media (max-width: 860px) {
+  .xc-entry { font-size: 1.04rem; }
+  .xc-entry h2 { font-size: 1.85rem; }
+  .xc-entry h3 { font-size: 1.4rem; }
+  .xc-entry blockquote, .xc-entry .wp-block-quote, .xc-entry .wp-block-pullquote { font-size: 1.45rem; }
+  .xc-entry > p:first-of-type::first-letter { font-size: 3.4rem; }
+  .single .xc-article-hero { padding: 22px; }
+}

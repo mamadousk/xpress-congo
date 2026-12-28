@@ -252,6 +252,51 @@ function xc_home_section( $slug, $label, $count = 3, $layout = 'grid', $with_ad 
 		<?php endif; ?>
 
 		<?php
+		// « Top articles » : les plus commentés, hors articles déjà affichés à la une.
+		$xc_shown = $xc_exclude;
+		foreach ( array_slice( (array) $xc_secondary->posts, 0, 7 ) as $xc_p ) {
+			$xc_shown[] = (int) $xc_p->ID;
+		}
+		$xc_top = new WP_Query( array(
+			'posts_per_page'      => 4,
+			'post__not_in'        => $xc_shown,
+			'orderby'             => 'comment_count',
+			'ignore_sticky_posts' => true,
+			'no_found_rows'       => true,
+			'post_status'         => 'publish',
+		) );
+		if ( $xc_top->have_posts() ) :
+			$xc_rank = 0;
+			?>
+			<section class="xc-section xc-top" aria-labelledby="xc-top-title">
+				<div class="xc-section__head">
+					<h2 class="xc-section__title" id="xc-top-title"><?php esc_html_e( 'Top articles', 'xpress-congo' ); ?></h2>
+				</div>
+				<ol class="xc-top-list">
+					<?php
+					while ( $xc_top->have_posts() ) :
+						$xc_top->the_post();
+						$xc_rank++;
+						?>
+						<li>
+							<span class="xc-top-list__rank" aria-hidden="true"><?php echo esc_html( str_pad( (string) $xc_rank, 2, '0', STR_PAD_LEFT ) ); ?></span>
+							<div>
+								<?php echo xc_category_link(); ?>
+								<h3 class="xc-top-list__title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
+								<div class="xc-meta"><?php echo xc_date(); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
+							</div>
+						</li>
+						<?php
+					endwhile;
+					wp_reset_postdata();
+					?>
+				</ol>
+			</section>
+			<?php
+		endif;
+		?>
+
+		<?php
 		// Les trois premières rubriques : la première en layout « split », la suivante avec l'annonce native.
 		foreach ( array_slice( $xc_sections, 0, 3 ) as $xc_i => $xc_sec ) :
 			xc_home_section(

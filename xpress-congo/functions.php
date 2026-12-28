@@ -57,7 +57,7 @@ add_action( 'after_setup_theme', 'xc_content_width', 0 );
  * 2. Scripts et styles
  * ---------------------------------------------------------------------- */
 function xc_assets() {
-	$families = 'family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap';
+	$families = 'family=Archivo:wght@600;700;800;900&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap';
 	wp_enqueue_style( 'xc-fonts', 'https://fonts.googleapis.com/css2?' . $families, array(), null );
 	wp_enqueue_style( 'xc-style', get_stylesheet_uri(), array(), xc_asset_ver( '/style.css' ) );
 	wp_enqueue_script( 'xc-main', get_template_directory_uri() . '/assets/js/main.js', array(), xc_asset_ver( '/assets/js/main.js' ), true );
