@@ -1286,3 +1286,84 @@ p, li, .xc-card__excerpt, .xc-lead__excerpt, .xc-dek, .xc-feature p { text-wrap:
 }
 .xc-top-list__title a { color: var(--xc-night); }
 .xc-top-list__title a:hover { color: var(--xc-orange); }
+
+/* =========================================================
+   16. LECTURE DES ARTICLES
+   Typographie et éléments du texte uniquement : aucune logique,
+   aucun emplacement publicitaire modifié.
+   ========================================================= */
+.xc-entry {
+  font-size: 1.14rem; line-height: 1.82; color: var(--xc-body);
+}
+.xc-entry p { margin-bottom: 1.35em; }
+.xc-entry strong { color: var(--xc-night); }
+
+/* Intertitres : condensés, avec un petit trait orange pour rythmer la lecture. */
+.xc-entry h2 {
+  font-family: var(--xc-font-display); font-weight: 800; font-size: 2.2rem; line-height: 1.04;
+  letter-spacing: 0; color: var(--xc-night); margin: 2.1em 0 .6em;
+}
+.xc-entry h2::before {
+  content: ""; display: block; width: 44px; height: 4px; margin-bottom: 14px;
+  background: var(--xc-orange);
+}
+.xc-entry h3 {
+  font-family: var(--xc-font-display); font-weight: 800; font-size: 1.65rem; line-height: 1.1;
+  letter-spacing: 0; color: var(--xc-night); margin: 1.8em 0 .5em;
+}
+
+/* Première lettre : grande capitale condensée en orange. */
+.xc-entry > p:first-of-type::first-letter {
+  font-family: var(--xc-font-display); font-weight: 800; font-size: 4.4rem;
+  line-height: .8; padding: .1em .1em 0 0; color: var(--xc-orange);
+}
+
+/* Citations : grand texte condensé en italique, filet orange. */
+.xc-entry blockquote,
+.xc-entry .wp-block-quote,
+.xc-entry .wp-block-pullquote {
+  margin: 2.2em 0; padding: .3em 0 .3em 26px;
+  border-left: 6px solid var(--xc-orange);
+  font-family: var(--xc-font-display); font-style: italic; font-weight: 700;
+  font-size: 1.75rem; line-height: 1.22; color: var(--xc-night);
+}
+.xc-entry blockquote p:last-child,
+.xc-entry .wp-block-quote p:last-child { margin-bottom: 0; }
+.xc-entry cite { display: block; margin-top: 12px; font-family: var(--xc-font-head); font-style: normal; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--xc-muted); }
+
+/* Listes : puce losange orange, comme les repères des rubriques. */
+.xc-entry ul { list-style: none; padding-left: 0; margin-bottom: 1.4em; }
+.xc-entry ul li { position: relative; padding-left: 1.5em; }
+.xc-entry ul li::before {
+  content: ""; position: absolute; left: .2em; top: .62em; width: 7px; height: 7px;
+  background: var(--xc-orange); transform: rotate(45deg);
+}
+.xc-entry ol { padding-left: 1.4em; margin-bottom: 1.4em; }
+.xc-entry ol li::marker { color: var(--xc-orange); font-weight: 800; }
+
+/* Images et légendes */
+.xc-entry figure, .xc-entry .wp-block-image { margin: 2.2em 0; }
+.xc-entry .wp-block-image img, .xc-entry figure img { border-radius: var(--xc-radius); }
+.xc-entry figcaption, .xc-entry .wp-element-caption {
+  font-size: .8rem; line-height: 1.5; color: var(--xc-muted); margin-top: 10px; text-align: left;
+}
+
+/* Séparateur : petit losange orange centré. */
+.xc-entry hr, .xc-entry .wp-block-separator {
+  width: 80px; margin: 2.6em auto; border: 0; border-top: 3px solid var(--xc-orange);
+}
+
+/* Le bloc auteur et l'encadré de mise à jour suivent le même langage. */
+.xc-author-box { border-left: 4px solid var(--xc-orange); }
+.xc-author-box h3 { font-family: var(--xc-font-display); font-weight: 800; font-size: 1.35rem; letter-spacing: 0; color: var(--xc-night); }
+.xc-update-note { border-left-width: 4px; }
+
+/* Bandeau titre de l'article : taille de lecture confortable sur mobile. */
+@media (max-width: 860px) {
+  .xc-entry { font-size: 1.04rem; }
+  .xc-entry h2 { font-size: 1.85rem; }
+  .xc-entry h3 { font-size: 1.4rem; }
+  .xc-entry blockquote, .xc-entry .wp-block-quote, .xc-entry .wp-block-pullquote { font-size: 1.45rem; }
+  .xc-entry > p:first-of-type::first-letter { font-size: 3.4rem; }
+  .single .xc-article-hero { padding: 22px; }
+}
