@@ -1167,17 +1167,17 @@ p, li, .xc-card__excerpt, .xc-lead__excerpt, .xc-dek, .xc-feature p { text-wrap:
 
 /* =========================================================
    15. DIRECTION « MÉDIA URBAIN » (inspirée de Booska-P)
-   Bandeau sombre, titres condensés en italique, accent violet,
-   rubriques en hashtag. Seules les couleurs, polices et habillages
+   Bandeau bleu nuit, titres condensés en italique, accent orange,
+   rubriques en hashtag. Mise en page inspirée de Booska-P ; couleurs Xpress Congo. Seules les couleurs, polices et habillages
    changent : aucune logique PHP, aucun emplacement AdSense.
    ========================================================= */
 :root {
-  --xc-night: #0d0b1f;
-  --xc-night-2: #17132e;
+  --xc-night: #0b1f3a;
+  --xc-night-2: #14305a;
   --xc-night-line: rgba(255, 255, 255, .1);
-  --xc-orange: #8e4dff;
-  --xc-orange-dark: #6d2fe0;
-  --xc-orange-soft: #f3edff;
+  --xc-orange: #f26522;
+  --xc-orange-dark: #d0511a;
+  --xc-orange-soft: #fff2e9;
   --xc-font-display: "Barlow Condensed", "Archivo", "Arial Narrow", sans-serif;
 }
 
@@ -1234,7 +1234,7 @@ p, li, .xc-card__excerpt, .xc-lead__excerpt, .xc-dek, .xc-feature p { text-wrap:
 
 /* --- Une : fond sombre, comme la vitrine du site de référence --- */
 .xc-lead { background: var(--xc-night); }
-.xc-lead__title a:hover { color: #d9c8ff; }
+.xc-lead__title a:hover { color: #ffd9c4; }
 .xc-lead .xc-meta, .xc-lead .xc-meta a, .xc-lead .xc-meta span { color: #aeb4cc; }
 .xc-lead__excerpt { color: #d4d8ea; }
 
@@ -1253,12 +1253,12 @@ p, li, .xc-card__excerpt, .xc-lead__excerpt, .xc-dek, .xc-feature p { text-wrap:
 /* --- Blocs de fond sombre --- */
 .xc-newsletter {
   background:
-    radial-gradient(120% 160% at 100% 0%, rgba(142, 77, 255, .55) 0%, rgba(142, 77, 255, 0) 55%),
+    radial-gradient(120% 160% at 100% 0%, rgba(242, 101, 34, .55) 0%, rgba(142, 77, 255, 0) 55%),
     linear-gradient(120deg, var(--xc-night) 0%, var(--xc-night-2) 100%);
 }
 .xc-footer { background: var(--xc-night); }
 .xc-footer::before { background: linear-gradient(90deg, var(--xc-orange) 0%, var(--xc-orange-dark) 40%, var(--xc-night-2) 100%); }
-.xc-ticker::before { background: linear-gradient(90deg, var(--xc-orange) 0%, #b89bff 30%, var(--xc-night-2) 100%); }
+.xc-ticker::before { background: linear-gradient(90deg, var(--xc-orange) 0%, #ffa06b 30%, var(--xc-night-2) 100%); }
 
 @media (max-width: 860px) {
   .xc-nav { background: var(--xc-night-2); }
@@ -1267,3 +1267,22 @@ p, li, .xc-card__excerpt, .xc-lead__excerpt, .xc-dek, .xc-feature p { text-wrap:
   .xc-section__title { font-size: 1.7rem; }
   .single .xc-article-hero { border-radius: var(--xc-radius); }
 }
+
+/* --- Bloc « Top articles » (accueil) --- */
+.xc-top-list {
+  list-style: none; margin: 0; padding: 0; display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 0 var(--xc-gap);
+}
+.xc-top-list li {
+  display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: start;
+  padding: 18px 0; border-top: 1px solid var(--xc-line);
+}
+.xc-top-list__rank {
+  font-family: var(--xc-font-display); font-style: italic; font-weight: 800;
+  font-size: 2.6rem; line-height: .9; color: var(--xc-orange);
+}
+.xc-top-list__title {
+  font-family: var(--xc-font-display); font-weight: 800; font-size: 1.25rem; line-height: 1.08; margin: 6px 0 6px;
+}
+.xc-top-list__title a { color: var(--xc-night); }
+.xc-top-list__title a:hover { color: var(--xc-orange); }
