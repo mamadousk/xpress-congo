@@ -102,8 +102,14 @@
 	// Bandeau « dernières minutes » : défilement infini (voir xc_ticker()).
 	xc_ticker();
 
-	// Emplacement AdSense « sous l'en-tête » (bannière large, poussée immédiate).
-	xc_ad( 'below_header' );
+	// Bannière personnalisée (image) ou AdSense « sous l'en-tête ».
+	// La bannière personnalisée a la priorité : si elle est activée, elle remplace
+	// l'emplacement AdSense pour cet affichage.
+	if ( xc_banner_ready() ) {
+		xc_custom_banner();
+	} else {
+		xc_ad( 'below_header' );
+	}
 	?>
 
 	<div class="xc-progress" aria-hidden="true"><span class="xc-progress__bar"></span></div>
