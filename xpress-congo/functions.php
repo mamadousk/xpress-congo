@@ -134,7 +134,7 @@ function xc_customize_register( $wp_customize ) {
 
 	$wp_customize->add_section( 'xc_ticker_section', array(
 		'title'       => __( 'Xpress Congo — bandeau « Dernières minutes »', 'xpress-congo' ),
-		'description' => __( 'Le bandeau défile en boucle continue. Réglez le contenu et l\\'allure du défilement.', 'xpress-congo' ),
+		'description' => __( 'Le bandeau défile en boucle continue. Réglez le contenu et l'allure du défilement.', 'xpress-congo' ),
 		'priority'    => 33,
 	) );
 
