@@ -506,6 +506,32 @@ pre { background: var(--xc-navy); color: #e8eefb; padding: 1.2em; border-radius:
 .xc-ad--in_article .xc-ad__box { border: 1px solid var(--xc-line); background: var(--xc-soft); }
 
 /* Personnalisation du rendu natif (couleurs alignées sur la charte). */
+
+/* --- Bannière personnalisée (image) --- */
+.xc-banner {
+  width: 100%;
+  padding-block: 20px 6px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.xc-banner__link {
+  display: block;
+  max-width: 100%;
+  line-height: 0;
+}
+.xc-banner img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  width: auto;
+  object-fit: contain;
+}
+@media (min-width: 768px) {
+  .xc-banner img {
+    max-width: 970px;
+  }
+}
 .xc-ad--feed ins.adsbygoogle,
 .xc-ad--in_article ins.adsbygoogle {
   font-family: var(--xc-font-body) !important;

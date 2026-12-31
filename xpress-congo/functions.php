@@ -125,16 +125,23 @@ function xc_customize_register( $wp_customize ) {
 		'priority'    => 31,
 	) );
 
+
+	$wp_customize->add_section( 'xc_banner_section', array(
+		'title'       => __( 'Xpress Congo — bannière personnalisée', 'xpress-congo' ),
+		'description' => __( 'Affichez une image publicitaire ou événementielle (Bonne Année, sponsor…) en haut de page, sans AdSense. L\'image remplace la bannière AdSense si elle est activée.', 'xpress-congo' ),
+		'priority'    => 32,
+	) );
+
 	$wp_customize->add_section( 'xc_ticker_section', array(
 		'title'       => __( 'Xpress Congo — bandeau « Dernières minutes »', 'xpress-congo' ),
-		'description' => __( 'Le bandeau défile en boucle continue. Réglez le contenu et l\'allure du défilement.', 'xpress-congo' ),
-		'priority'    => 32,
+		'description' => __( 'Le bandeau défile en boucle continue. Réglez le contenu et l\\'allure du défilement.', 'xpress-congo' ),
+		'priority'    => 33,
 	) );
 
 	$wp_customize->add_section( 'xc_ads_section', array(
 		'title'       => __( 'Xpress Congo — publicité Google AdSense', 'xpress-congo' ),
 		'description' => __( 'Créez chaque bloc dans AdSense (Type = Annonce), puis collez son identifiant ci-dessous : un emplacement rempli est un emplacement affiché. Pensez aussi à déclarer votre ads.txt dans Réglages → Lecture.', 'xpress-congo' ),
-		'priority'    => 33,
+		'priority'    => 34,
 	) );
 
 	$fields = array(
@@ -169,6 +176,11 @@ function xc_customize_register( $wp_customize ) {
 		'xc_ad_label'             => array( 'label' => __( 'Afficher le libellé « Publicité »', 'xpress-congo' ), 'default' => 1, 'type' => 'checkbox', 'section' => 'xc_ads_section', 'description' => __( 'Obligatoire pour les annonces natives ; recommandé partout.', 'xpress-congo' ) ),
 		'xc_ad_channel'           => array( 'label' => __( 'Canal d\'URL (facultatif)', 'xpress-congo' ), 'default' => '', 'type' => 'digits', 'section' => 'xc_ads_section' ),
 		'xc_ad_test'              => array( 'label' => __( 'Mode test (data-adtest="on")', 'xpress-congo' ), 'default' => 0, 'type' => 'checkbox', 'section' => 'xc_ads_section', 'description' => __( 'À cocher pendant vos essais : les annonces affichées ne génèrent aucun revenu.', 'xpress-congo' ) ),
+
+		/* --- Bannière personnalisée --- */
+		'xc_banner_enabled'       => array( 'label' => __( 'Afficher la bannière personnalisée', 'xpress-congo' ), 'default' => 0, 'type' => 'checkbox', 'section' => 'xc_banner_section', 'description' => __( 'Active une image publicitaire ou événementielle en haut de page (Bonne Année, sponsor…). Elle remplace la bannière AdSense sous l\'en-tête quand elle est activée.', 'xpress-congo' ) ),
+		'xc_banner_url'           => array( 'label' => __( 'Lien de la bannière (optionnel)', 'xpress-congo' ), 'default' => '', 'section' => 'xc_banner_section', 'description' => __( 'URL vers laquelle la bannière doit rediriger au clic. Laissez vide pour désactiver le clic.', 'xpress-congo' ) ),
+		'xc_banner_alt'           => array( 'label' => __( 'Texte alternatif (accessibilité)', 'xpress-congo' ), 'default' => '', 'section' => 'xc_banner_section', 'description' => __( 'Description courte de l\'image pour les lecteurs d\'écran. Ex : « Bonne Année 2027 ». Vide = l\'alt de l\'image médiathèque est utilisé.', 'xpress-congo' ) ),
 
 		'xc_ticker_show'     => array( 'label' => __( 'Afficher le bandeau défilant', 'xpress-congo' ), 'default' => 1, 'type' => 'checkbox', 'section' => 'xc_ticker_section' ),
 		'xc_ticker_all'      => array( 'label' => __( 'Afficher aussi sur les pages d\'article', 'xpress-congo' ), 'default' => 0, 'type' => 'checkbox', 'section' => 'xc_ticker_section' ),
@@ -221,6 +233,24 @@ function xc_customize_register( $wp_customize ) {
 		}
 		$wp_customize->add_control( $key, $control );
 	}
+
+	/* --- Bannière personnalisée : sélecteur d'image via la médiathèque --- */
+	$wp_customize->add_setting( 'xc_banner_image', array(
+		'default'           => 0,
+		'sanitize_callback' => 'absint',
+		'transport'         => 'refresh',
+		'type'              => 'theme_mod',
+	) );
+	$wp_customize->add_control( new WP_Customize_Media_Control(
+		$wp_customize,
+		'xc_banner_image',
+		array(
+			'label'       => __( 'Image de la bannière', 'xpress-congo' ),
+			'section'     => 'xc_banner_section',
+			'description' => __( 'Choisissez l\'image à afficher en haut de page (uploadée dans la médiathèque). Taille conseillée : 970 × 250 px ou plus large.', 'xpress-congo' ),
+			'mime_type'   => 'image',
+		)
+	) );
 }
 add_action( 'customize_register', 'xc_customize_register' );
 
@@ -242,6 +272,9 @@ function xc_sanitize_callback( $type ) {
 	}
 	if ( 'category' === $type ) {
 		return 'sanitize_key';
+	}
+	if ( 'image' === $type ) {
+		return 'absint';
 	}
 	return 'wp_kses_post';
 }
@@ -1650,6 +1683,74 @@ function xc_ad_slot_exists( $slot ) {
 		return false;
 	}
 	return true;
+}
+
+/* -------------------------------------------------------------------------
+ * 13. Bannière personnalisée (image, sans AdSense)
+ * ---------------------------------------------------------------------- */
+
+/**
+ * La bannière personnalisée est-elle activée et prête ?
+ */
+function xc_banner_ready() {
+	if ( ! (int) get_theme_mod( 'xc_banner_enabled', 0 ) ) {
+		return false;
+	}
+	$img_id = (int) get_theme_mod( 'xc_banner_image', 0 );
+	return $img_id && wp_attachment_is_image( $img_id );
+}
+
+/**
+ * Imprime la bannière personnalisée (image uploadée via la médiathèque).
+ *
+ * Elle s'affiche à la place de la bannière AdSense « below_header » quand elle
+ * est activée dans le Customizer. L'image est responsive, cliquable si un lien
+ * est renseigné, et accessible (alt configurable).
+ *
+ * @param array $args extra : 'class'.
+ * @return string|void
+ */
+function xc_custom_banner( $args = array() ) {
+	if ( ! xc_banner_ready() ) {
+		return;
+	}
+
+	$img_id = (int) get_theme_mod( 'xc_banner_image', 0 );
+	$url    = trim( (string) get_theme_mod( 'xc_banner_url', '' ) );
+	$alt    = trim( (string) get_theme_mod( 'xc_banner_alt', '' ) );
+
+	// Alt : explicite > alt médiathèque > vide.
+	if ( '' === $alt ) {
+		$alt = get_post_meta( $img_id, '_wp_attachment_image_alt', true );
+	}
+	if ( '' === $alt ) {
+		$alt = get_the_title( $img_id );
+	}
+
+	// L'image responsive est servie par WordPress (srcset + sizes).
+	$size     = apply_filters( 'xc_banner_image_size', 'full', $img_id );
+	$image    = wp_get_attachment_image( $img_id, $size, false, array(
+		'alt'      => $alt,
+		'loading'  => 'eager',
+		'decoding' => 'async',
+	) );
+
+	$classes = 'xc-banner' . ( isset( $args['class'] ) ? ' ' . esc_attr( $args['class'] ) : '' );
+
+	$out = '<aside class="' . $classes . '" aria-label="Bannière">';
+	if ( '' !== $url ) {
+		$out .= '<a class="xc-banner__link" href="' . esc_url( $url ) . '">';
+	}
+	$out .= $image;
+	if ( '' !== $url ) {
+		$out .= '</a>';
+	}
+	$out .= '</aside>';
+
+	if ( isset( $args['echo'] ) && false === $args['echo'] ) {
+		return $out;
+	}
+	echo $out; // phpcs:ignore WordPress.Security.EscapeOutput
 }
 
 /**
